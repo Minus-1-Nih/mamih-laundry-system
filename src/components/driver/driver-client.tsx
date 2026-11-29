@@ -17,11 +17,14 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { DEMO_DATE_LONG } from "@/lib/demo-date";
 import {
+  formatDateKeyLong,
   formatDateShort,
+  formatRupiah,
   formatTime,
   initials,
   isOverdue,
   scheduleWindow,
+  todayKey,
   sessionLabel,
 } from "@/lib/format";
 import { driverZoneHistory } from "@/lib/selectors";
@@ -63,32 +66,43 @@ function SectionHeading({ title, count }: { title: string; count: number }) {
 
 function TaskCard({
   order,
+  mine,
+  now,
   isPendingSync,
+  onClaim,
   onConfirm,
 }: {
   order: Order;
   isPendingSync?: boolean;
+  mine: boolean;
+  now: Date;
+  onClaim: (order: Order) => void;
   onConfirm: (order: Order, action: DriverAction) => void;
 }) {
   const pickup = order.status === "menunggu";
   const actionType: DriverAction = pickup ? "pickup" : "delivery";
 
   return (
-    <article className="rounded-2xl border border-[#E2E8E4] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-      {/* Header Kartu: Kode Pesanan, Status & Indikator Pending Sync */}
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8E4] pb-3">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold tracking-tight text-[#1F2937]">
+    <article className="rounded-card border border-rule bg-paper-hi p-4">
+      {/* Header Kartu: Kode & Badge Status */}
+      <div className="flex items-start justify-between gap-3 border-b border-rule pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-outlier text-sm font-bold tracking-tight text-ink">
             {order.code}
           </span>
+          {mine ? (
+            <span className="border border-accent bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+              Tugas saya
+            </span>
+          ) : null}
           {isPendingSync ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+            <span className="inline-flex items-center gap-1 border border-waiting-fg/25 bg-waiting-bg px-1.5 py-0.5 text-[10px] font-semibold text-waiting-fg">
               <CloudOff className="h-3 w-3" />
               Menunggu Sinkronisasi
             </span>
           ) : null}
         </div>
-        <StatusBadge status={order.status} overdue={isOverdue(order)} />
+        <StatusBadge status={order.status} overdue={isOverdue(order, now)} />
       </div>
 
       {/* Rincian Pelanggan & Layanan */}
@@ -155,38 +169,36 @@ function TaskCard({
 }
 
 function HistoryCard({
-  order,
+  entry,
   isPendingSync,
   onOpen,
 }: {
-  order: Order;
+  entry: DriverLeg;
   isPendingSync?: boolean;
   onOpen: () => void;
 }) {
+  const { order, leg, at } = entry;
   const zones = useAppStore((state) => state.zones);
   const zone = zones.find((item) => item.id === order.zoneId);
-  const isPickupFinished = order.status === "dicuci";
-  const completion = [...order.history]
-    .reverse()
-    .find((event) =>
-      isPickupFinished ? event.status === "dicuci" : event.status === "selesai",
-    );
+  const isPickup = leg === "pickup";
 
   return (
-    <article className="rounded-2xl border border-[#E2E8E4] bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8E4] pb-3">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold tracking-tight text-[#1F2937]">
+    <article className="rounded-card border border-rule bg-paper-hi p-4">
+      <div className="flex items-start justify-between gap-3 border-b border-rule pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-outlier text-sm font-bold tracking-tight text-ink">
             {order.code}
           </span>
           {isPendingSync ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+            <span className="inline-flex items-center gap-1 border border-waiting-fg/25 bg-waiting-bg px-1.5 py-0.5 text-[10px] font-semibold text-waiting-fg">
               <CloudOff className="h-3 w-3" />
               Menunggu Sinkronisasi
             </span>
           ) : null}
         </div>
-        <StatusBadge status={order.status} />
+        <span className="border border-accent bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+          {isPickup ? "Jemput" : "Antar"}
+        </span>
       </div>
       <div className="py-3">
         <h3 className="text-sm font-semibold text-ink">
@@ -194,25 +206,40 @@ function HistoryCard({
         </h3>
         <p className="mt-1 text-13 text-muted">
           {order.service}, {order.weight}
+<<<<<<< HEAD
         </p>
         <p className="mt-1 text-13 text-muted">
           Zona {order.zoneId} ({zone?.name ?? "Zona"})
+=======
+>>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
         </p>
+
+        {/* Alamat yang dikunjungi */}
+        <div className="mt-2.5 flex items-start gap-2 rounded-control bg-paper-2 p-2.5 text-13 text-ink-2">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <span className="leading-snug">
+            {order.landmark}
+            <span className="mt-0.5 block text-xs text-muted">
+              Zona {order.zoneId} ({zone?.name ?? "Zona"})
+            </span>
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2.5 text-xs text-muted">
         <span>
-          {isPickupFinished ? "Jemput Selesai: " : "Antar Selesai: "}
-          {completion
-            ? `${formatDateShort(completion.at)} ${formatTime(completion.at)} WIB`
-            : "-"}
+          {isPickup ? "Jemput selesai " : "Antar selesai "}
+          {formatTime(at)} WIB
         </span>
+<<<<<<< HEAD
         <span className="font-medium text-ink">
           {isPickupFinished ? "Penjemputan" : "Pengantaran"}
         </span>
       </div>
 
       <div className="border-t border-rule pt-3">
+=======
+>>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
         <button
           type="button"
           onClick={onOpen}
@@ -222,6 +249,24 @@ function HistoryCard({
         </button>
       </div>
     </article>
+  );
+}
+
+function PerformanceStat({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: number;
+  hint?: string;
+}) {
+  return (
+    <div className="rounded-card border border-rule bg-paper-hi p-3">
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="mt-1 text-xl font-bold text-ink">{value}</p>
+      {hint ? <p className="mt-0.5 text-[11px] text-muted">{hint}</p> : null}
+    </div>
   );
 }
 
@@ -268,6 +313,7 @@ export function DriverClient() {
   const [tab, setTab] = useState<Tab>("active");
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [detailOrderCode, setDetailOrderCode] = useState<string | null>(null);
+  const [detailLeg, setDetailLeg] = useState<DriverLeg | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
 
   // State untuk modal konfirmasi 1-klik langsung
@@ -330,15 +376,22 @@ export function DriverClient() {
         : EMPTY_TASKS,
     [orders, user, sessions, demoMinutes, zoneIds],
   );
+  // Riwayat per kurir: hanya leg yang benar-benar diselesaikan kurir ini.
   const history = useMemo(
-    () => (zoneIds.length > 0 ? driverZoneHistory(orders, zoneIds) : []),
-    [orders, zoneIds],
+    () => (user ? driverLegs(orders, user.id) : []),
+    [orders, user],
   );
+  const historyDays = useMemo(() => groupLegsByDay(history), [history]);
 
   const pickupTasks = taskList.pickup;
   const deliveryTasks = taskList.delivery;
   const tasks = [...pickupTasks, ...deliveryTasks];
   const now = demoNowAt(demoMinutes);
+<<<<<<< HEAD
+=======
+  const today = todayKey(now);
+  const performance = driverPerformance(history, today);
+>>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
   const taskCodes = tasks.map((order) => order.code);
   const taskCodeKey = taskCodes.join("|");
   const unseen =
@@ -406,6 +459,7 @@ export function DriverClient() {
       confirmingOrder.code,
       targetStatus,
       actionNote,
+      now.toISOString(),
     );
 
     if (!result.ok) {
@@ -423,7 +477,6 @@ export function DriverClient() {
 
       toast({
         title: "Tersimpan di antrean offline (LocalStorage). Otomatis disinkronkan saat terhubung kembali.",
-        tone: "info",
       });
     } else {
       toast({
@@ -437,11 +490,10 @@ export function DriverClient() {
 
   if (!user) return null;
 
-  const detailCompletion = detailOrder
-    ? [...detailOrder.history]
-        .reverse()
-        .find((event) => event.status === "selesai" || event.status === "dicuci")
-    : undefined;
+  const detailCompletion =
+    detailLeg && detailLeg.order.code === detailOrder?.code
+      ? detailLeg.event
+      : undefined;
 
   const showPickup = filter !== "delivery";
   const showDelivery = filter !== "pickup";
@@ -450,17 +502,15 @@ export function DriverClient() {
     <div className="font-driver bg-paper">
       {/* Banner Peringatan Mode Offline */}
       {!driverOnline ? (
-        <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-13 font-medium text-amber-900">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-              <span>
-                Mode offline aktif.{" "}
-                {(offlineSyncQueue ?? []).length > 0
-                  ? `${(offlineSyncQueue ?? []).length} tugas tersimpan dalam antrean lokal.`
-                  : "Perubahan disimpan di perangkat (LocalStorage)."}
-              </span>
-            </div>
+        <div className="border-b border-waiting-fg/25 bg-waiting-bg px-5 py-3 text-13 font-medium text-waiting-fg">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-danger-fg" />
+            <span>
+              Mode offline aktif.{" "}
+              {(offlineSyncQueue ?? []).length > 0
+                ? `${(offlineSyncQueue ?? []).length} tugas tersimpan dalam antrean lokal dan disinkronkan saat online kembali.`
+                : "Perubahan disimpan di perangkat (LocalStorage) dan disinkronkan saat online kembali."}
+            </span>
           </div>
         </div>
       ) : null}
@@ -497,7 +547,6 @@ export function DriverClient() {
               } else {
                 toast({
                   title: "Mode offline diaktifkan secara manual.",
-                  tone: "info",
                 });
               }
             }}
@@ -598,8 +647,8 @@ export function DriverClient() {
         ) : null}
       </section>
 
-      {/* Navigasi Tab */}
-      <div className="mx-5 mt-5 flex rounded-xl border border-[#E2E8E4] bg-white p-1 shadow-sm">
+      {/* Navigasi Tab (Daftar Tugas Aktif & Riwayat Tugas Selesai) */}
+      <div className="mx-5 mt-5 flex rounded-card border border-rule bg-paper-hi p-1">
         <button
           type="button"
           onClick={openActiveTab}
@@ -676,6 +725,9 @@ export function DriverClient() {
                     key={order.code}
                     order={order}
                     isPendingSync={isOrderPendingSync(order.code)}
+                    mine={Boolean(order.assignedAt) && order.driverId === user.id}
+                    now={now}
+                    onClaim={handleClaim}
                     onConfirm={openConfirm}
                   />
                 ))}
@@ -693,6 +745,9 @@ export function DriverClient() {
                     key={order.code}
                     order={order}
                     isPendingSync={isOrderPendingSync(order.code)}
+                    mine={Boolean(order.assignedAt) && order.driverId === user.id}
+                    now={now}
+                    onClaim={handleClaim}
                     onConfirm={openConfirm}
                   />
                 ))}
@@ -723,6 +778,7 @@ export function DriverClient() {
       ) : (
         /* Konten Tab Riwayat */
         <div className="px-5 pb-8 pt-4">
+<<<<<<< HEAD
           <div className="rounded-card border border-rule bg-paper-hi p-4">
             <p className="text-xs font-medium text-muted">
               Total Tugas Selesai
@@ -735,6 +791,33 @@ export function DriverClient() {
             </p>
             <p className="mt-2 border-t border-rule pt-2 text-xs text-muted">
               {zoneSummary}
+=======
+          {/* Rekap capaian kinerja kurir */}
+          <div className="rounded-card border border-rule bg-paper-hi p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-xs font-medium text-muted">
+                Tugas Selesai Hari Ini
+              </p>
+              <p className="text-xs text-muted">{formatDateKeyLong(today)}</p>
+            </div>
+            <p className="mt-1 text-2xl font-bold text-ink">
+              {performance.today}
+              <span className="ml-1.5 text-xs font-normal text-muted">
+                tugas
+              </span>
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <PerformanceStat label="Jemput" value={performance.todayPickup} hint="hari ini" />
+              <PerformanceStat label="Antar" value={performance.todayDelivery} hint="hari ini" />
+              <PerformanceStat
+                label="Total"
+                value={performance.total}
+                hint={`${performance.pickup} jemput, ${performance.delivery} antar`}
+              />
+            </div>
+            <p className="mt-3 border-t border-rule pt-2 text-xs text-muted">
+              Dihitung dari tugas yang Anda selesaikan sendiri.
+>>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
             </p>
           </div>
 
@@ -745,20 +828,39 @@ export function DriverClient() {
                 Belum ada riwayat tugas
               </p>
               <p className="mt-1 text-xs text-muted">
+<<<<<<< HEAD
                 Pesanan yang selesai di zona Anda akan tersimpan di sini.
+=======
+                Penjemputan dan pengantaran yang Anda selesaikan akan tersimpan di sini.
+>>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
               </p>
             </div>
           ) : (
-            <div className="mt-3 space-y-3">
-              {history.map((order) => (
-                <HistoryCard
-                  key={order.code}
-                  order={order}
-                  isPendingSync={isOrderPendingSync(order.code)}
-                  onOpen={() => setDetailOrderCode(order.code)}
-                />
-              ))}
-            </div>
+            historyDays.map((day) => (
+              <section key={day.dayKey}>
+                <div className="mt-5 flex items-baseline justify-between gap-3 border-b border-rule pb-2">
+                  <h2 className="text-sm font-bold text-ink">
+                    {day.dayKey === today ? "Hari ini" : formatDateKeyLong(day.dayKey)}
+                  </h2>
+                  <span className="text-xs font-medium text-muted">
+                    {day.legs.length} alamat, {day.pickup} jemput, {day.delivery} antar
+                  </span>
+                </div>
+                <div className="mt-3 space-y-3">
+                  {day.legs.map((entry) => (
+                    <HistoryCard
+                      key={`${entry.order.code}-${entry.leg}`}
+                      entry={entry}
+                      isPendingSync={isOrderPendingSync(entry.order.code)}
+                      onOpen={() => {
+                        setDetailLeg(entry);
+                        setDetailOrderCode(entry.order.code);
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))
           )}
 
           <p className="mt-6 text-center text-xs text-muted">{zoneNote}</p>
@@ -826,7 +928,10 @@ export function DriverClient() {
       {/* Modal Rincian Pesanan (Read-Only) */}
       <Sheet
         open={Boolean(detailOrder)}
-        onClose={() => setDetailOrderCode(null)}
+        onClose={() => {
+          setDetailOrderCode(null);
+          setDetailLeg(null);
+        }}
         title={
           detailOrder
             ? `Rincian Pesanan ${detailOrder.code}`
@@ -838,7 +943,14 @@ export function DriverClient() {
           <Button
             variant="secondary"
             className="h-12 w-full rounded-control"
+<<<<<<< HEAD
             onClick={() => setDetailOrderCode(null)}
+=======
+            onClick={() => {
+              setDetailOrderCode(null);
+              setDetailLeg(null);
+            }}
+>>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
           >
             Tutup
           </Button>
@@ -865,6 +977,18 @@ export function DriverClient() {
                 value={detailOrder.service}
                 hint={`${detailOrder.weight}, ${sessionLabel(legFor(detailOrder)).toLowerCase()}`}
               />
+              <DetailRow
+                label="Jadwal jemput"
+                value={`${scheduleWindow(detailOrder.schedule)} WIB`}
+                hint={detailOrder.scheduleDate ? formatDateKeyLong(detailOrder.scheduleDate) : undefined}
+              />
+              <DetailRow
+                label="Total tagihan"
+                value={formatRupiah(detailOrder.total)}
+              />
+              {detailOrder.note ? (
+                <DetailRow label="Catatan" value={detailOrder.note} />
+              ) : null}
             </dl>
 
             <div className="mt-4 rounded-control border border-rule bg-paper-2 p-3.5">
@@ -873,7 +997,7 @@ export function DriverClient() {
               </p>
               <p className="mt-1 text-sm font-medium text-ink">
                 {detailCompletion
-                  ? `${detailCompletion.note || (detailCompletion.status === "dicuci" ? "Penjemputan selesai" : "Pengantaran selesai")} oleh ${detailCompletion.by} pada ${formatTime(detailCompletion.at)} WIB`
+                  ? `${detailLeg?.leg === "pickup" ? "Penjemputan" : "Pengantaran"} selesai oleh ${detailCompletion.by} pada ${formatTime(detailCompletion.at)} WIB`
                   : "Belum ada catatan penyelesaian."}
               </p>
               {detailCompletion ? (
