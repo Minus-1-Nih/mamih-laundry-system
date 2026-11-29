@@ -10,9 +10,11 @@ import {
 import {
   bookable,
   closedHours,
+  closedOperatingHours,
   legFor,
   nextPickupDate,
   nextSessionDate,
+  operatingHours,
   planAllocation,
   serviceHours,
   sessionUsed,
@@ -27,17 +29,17 @@ import type {
 const sessions: OperationalSession[] = [
   {
     type: "pickup",
-    start: "08.00",
+    start: "12.00",
     cutoff: "16.00",
-    end: "17.00",
+    end: "21.00",
     capacity: 20,
     open: true,
   },
   {
     type: "delivery",
-    start: "17.00",
+    start: "18.00",
     cutoff: "16.00",
-    end: "21.00",
+    end: "22.00",
     capacity: 12,
     open: true,
   },
@@ -101,10 +103,10 @@ test("deliveryDateFor crosses a month boundary", () => {
   assert.equal(deliveryDateFor("2026-11-30", "express"), "2026-12-01");
 });
 
-test("the pickup window is half-open: 16.59 is pickup, 17.00 is delivery", () => {
-  assert.equal(isSessionActive("08.00", "17.00", 16 * 60 + 59), true);
-  assert.equal(isSessionActive("08.00", "17.00", 17 * 60), false);
-  assert.equal(isSessionActive("17.00", "21.00", 17 * 60), true);
+test("the pickup window is half-open: 20.59 is pickup, 21.00 is delivery", () => {
+  assert.equal(isSessionActive("12.00", "21.00", 20 * 60 + 59), true);
+  assert.equal(isSessionActive("12.00", "21.00", 21 * 60), false);
+  assert.equal(isSessionActive("18.00", "22.00", 18 * 60), true);
 });
 
 test("the cutoff is strict: 15.59 is bookable, 16.00 is not", () => {
@@ -250,6 +252,11 @@ test("sessionUsed ignores deleted orders and counts finished ones", () => {
 });
 
 test("serviceHours and closedHours are derived from the session config", () => {
-  assert.equal(serviceHours(sessions), "08.00-21.00 WIB");
-  assert.equal(closedHours(sessions), "21.00-08.00 WIB");
+  assert.equal(serviceHours(sessions), "12.00-22.00 WIB");
+  assert.equal(closedHours(sessions), "22.00-12.00 WIB");
+});
+
+test("the outlet opens before the courier windows and closes after them", () => {
+  assert.equal(operatingHours(), "08.00-22.00 WIB");
+  assert.equal(closedOperatingHours(), "22.00-08.00 WIB");
 });

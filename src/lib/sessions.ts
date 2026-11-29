@@ -18,6 +18,14 @@ import type { Order, OperationalSession, SessionType } from "@/lib/types";
 
 export const SESSION_TYPES: SessionType[] = ["pickup", "delivery"];
 
+/**
+ * The outlet itself opens earlier than the courier windows: walk-in customers
+ * can drop laundry from 08.00, while pickup starts at 12.00 and delivery runs
+ * into the evening.
+ */
+export const OUTLET_OPEN = "08.00";
+export const OUTLET_CLOSE = "22.00";
+
 /** How many days ahead allocation may search before giving up. */
 export const ALLOCATION_HORIZON_DAYS = 7;
 
@@ -218,7 +226,7 @@ export function sessionWindowLabel(
   return session ? `${sessionSpan(session)} WIB` : "Sesi belum diatur";
 }
 
-/** Earliest open to latest close, the store's advertised hours. */
+/** Earliest open to latest close, the advertised antar-jemput window. */
 export function serviceHours(sessions: OperationalSession[]): string {
   if (sessions.length === 0) return "Sesi belum diatur";
   const start = sessions.reduce(
@@ -232,6 +240,16 @@ export function serviceHours(sessions: OperationalSession[]): string {
     sessions[0].end,
   );
   return `${start}-${end} WIB`;
+}
+
+/** The outlet's opening hours, independent of the courier sessions. */
+export function operatingHours(): string {
+  return `${OUTLET_OPEN}-${OUTLET_CLOSE} WIB`;
+}
+
+/** Hours when the outlet is closed, crossing midnight. */
+export function closedOperatingHours(): string {
+  return `${OUTLET_CLOSE}-${OUTLET_OPEN} WIB`;
 }
 
 /** The gap between the latest close and the earliest open, crossing midnight. */
