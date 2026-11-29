@@ -20,7 +20,13 @@ import { cn } from "@/lib/cn";
 import { DEMO_MINUTES } from "@/lib/demo-date";
 import { isSessionActive, isSessionNext, sessionLabel } from "@/lib/format";
 import { useWibClock } from "@/lib/live-clock";
-import { closedHours, serviceHours, sessionFor } from "@/lib/sessions";
+import {
+  closedOperatingHours,
+  operatingHours,
+  OUTLET_CLOSE,
+  OUTLET_OPEN,
+  sessionFor,
+} from "@/lib/sessions";
 import { customerOrders } from "@/lib/selectors";
 import { useAppStore, useCurrentUser } from "@/lib/store";
 import { whatsappLink } from "@/lib/constants";
@@ -113,11 +119,9 @@ export function SessionClient() {
     .slice(0, 3);
   const pickup = sessionFor("pickup", sessions);
   const delivery = sessionFor("delivery", sessions);
-  const open = sessions.some(
-    (session) => session.open && isSessionActive(session.start, session.end, nowMinutes),
-  );
-  const closed = closedHours(sessions);
-  const hours = serviceHours(sessions);
+  const open = isSessionActive(OUTLET_OPEN, OUTLET_CLOSE, nowMinutes);
+  const closed = closedOperatingHours();
+  const hours = operatingHours();
 
   return (
     <div>

@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import {
+  StatusBreakdownPanel,
+  ZoneBreakdownPanel,
+} from "@/components/admin/dashboard-breakdown";
 import { OrderDocketList } from "@/components/admin/order-docket-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -18,14 +22,17 @@ import {
   todayKey,
 } from "@/lib/format";
 import {
-  countStatus,
-  countZone,
+  activeOrders,
+  backlogOrders,
   overdueOrders,
   readyWithoutDriver,
+  statusBreakdown,
   todayOrders,
+  zoneBreakdown,
 } from "@/lib/selectors";
 import {
   legFor,
+  operatingHours,
   serviceHours,
   sessionUsed,
 } from "@/lib/sessions";
@@ -123,13 +130,19 @@ export default function AdminDashboardPage() {
   const sessions = useAppStore((state) => state.sessions);
 
   const today = todayOrders(orders);
-  const waiting = countStatus(today, "menunggu");
-  const washing = countStatus(today, "dicuci");
-  const ready = countStatus(today, "siap");
-  const done = countStatus(today, "selesai");
+  const running = activeOrders(orders);
+  const backlog = backlogOrders(orders);
+  const statusRows = statusBreakdown(today);
+  const zoneRows = zoneBreakdown(
+    today,
+    zones.map((zone) => zone.id),
+  );
+  const done = statusRows.find((row) => row.status === "selesai")?.count ?? 0;
+  const todayRunning = today.length - done;
   const late = overdueOrders(today);
   const withoutDriver = readyWithoutDriver(today);
-  const hours = serviceHours(sessions);
+  const hours = operatingHours();
+  const courierHours = serviceHours(sessions);
   const day = todayKey();
   const driverCount = users.filter((user) => user.role === "driver").length;
   const unallocated = orders.filter(
@@ -144,7 +157,7 @@ export default function AdminDashboardPage() {
     <>
       <AdminPageHeader
         title="Dashboard operasional"
-        subtitle={`${DEMO_DATE_LONG}, sesi operasional ${hours}`}
+        subtitle={`${DEMO_DATE_LONG} · gerai ${hours} · antar jemput ${courierHours}`}
         action={
           <Link
             href="/admin/pesanan/baru"
@@ -160,27 +173,36 @@ export default function AdminDashboardPage() {
         <Metric
           label="Total pesanan hari ini"
           value={today.length}
-          caption={`${done} selesai, ${today.length - done} berjalan`}
+          caption={`${done} selesai, ${todayRunning} berjalan`}
         />
         <Metric
-          label="Menunggu penjemputan"
-          value={waiting}
+          label="Pesanan berjalan"
+          value={running.length}
           caption={
-            late.length
-              ? `${late.length} pesanan terlambat dijemput`
-              : "Semua sesuai jadwal"
+            backlog.length
+              ? `${todayRunning} hari ini, ${backlog.length} backlog`
+              : `${todayRunning} pesanan hari ini`
           }
-          alert={late.length > 0}
         />
         <Metric
-          label="Sedang dicuci"
-          value={washing}
-          caption="Rata-rata 3,2 jam"
+          label="Selesai hari ini"
+          value={done}
+          caption={`${done} dari ${today.length} pesanan hari ini`}
         />
         <Metric
-          label="Siap diantar"
-          value={ready}
-          caption={`${withoutDriver.length} belum diambil kurir`}
+          label="Perlu tindak lanjut"
+          value={late.length + withoutDriver.length}
+          caption={`${late.length} terlambat, ${withoutDriver.length} belum diambil`}
+          alert={late.length + withoutDriver.length > 0}
+        />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <StatusBreakdownPanel rows={statusRows} total={today.length} />
+        <ZoneBreakdownPanel
+          zones={zones}
+          rows={zoneRows}
+          backlogCount={backlog.length}
         />
       </div>
 
@@ -192,6 +214,7 @@ export default function AdminDashboardPage() {
                 Sesi operasional hari ini
               </h2>
               <p className="mt-0.5 text-13 text-muted">
+                Gerai buka {hours}.{" "}
                 {sessions
                   .map(
                     (session) =>
@@ -224,28 +247,53 @@ export default function AdminDashboardPage() {
         </section>
 
         <section className="border border-rule bg-paper p-5">
-          <h2>
-            Sebaran zona hari ini
-          </h2>
+          <h2>Perlu perhatian</h2>
+          <p className="mt-0.5 text-13 text-muted">
+            Pantauan operasional hari ini dan backlog yang masih berjalan.
+          </p>
           <dl className="mt-3 border-t border-ink">
-            {zones.map((zone) => (
+            {[
+              {
+                label: "Terlambat dijemput",
+                value: late.length,
+                hint: "Melewati jam jemput hari ini.",
+              },
+              {
+                label: "Siap belum diambil",
+                value: withoutDriver.length,
+                hint: "Belum ada kurir yang memegang tugas.",
+              },
+              {
+                label: "Backlog hari sebelumnya",
+                value: backlog.length,
+                hint: "Masih berjalan dari hari lain.",
+              },
+              {
+                label: "Belum dialokasikan",
+                value: unallocated,
+                hint: "Tanggal jemput atau antar belum lengkap.",
+              },
+            ].map((row) => (
               <div
-                key={zone.id}
-                className="flex items-center justify-between gap-3 border-b border-rule py-3 last:border-b-0"
+                key={row.label}
+                className="flex items-baseline justify-between gap-3 border-b border-rule py-3 last:border-b-0"
               >
-                <dt className="flex items-baseline gap-2 text-sm text-ink">
-                  <span className="small-print text-muted">{zone.id}</span>
-                  {zone.name}
+                <dt>
+                  <p className="text-sm font-medium text-ink">{row.label}</p>
+                  <p className="mt-0.5 text-13 text-muted">{row.hint}</p>
                 </dt>
-                <dd className="text-sm font-medium text-ink">
-                  {countZone(today, zone.id)} pesanan
+                <dd className="shrink-0 font-display text-2xl leading-none text-ink">
+                  {row.value}
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="small-print mt-4 border-t border-rule pt-3 text-muted">
-            Diperbarui 2 menit lalu
-          </p>
+          <Link
+            href="/admin/pesanan"
+            className="mt-4 inline-flex text-13 font-medium text-accent underline decoration-gold underline-offset-4 hover:text-accent-hover"
+          >
+            Buka kelola pesanan
+          </Link>
         </section>
       </div>
 
