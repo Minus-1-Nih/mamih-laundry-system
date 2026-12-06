@@ -27,7 +27,12 @@ import {
   todayKey,
   sessionLabel,
 } from "@/lib/format";
-import { driverZoneHistory } from "@/lib/selectors";
+import {
+  driverLegs,
+  driverPerformance,
+  groupLegsByDay,
+  type DriverLeg,
+} from "@/lib/driver-history";
 import { legFor } from "@/lib/sessions";
 import { useAppStore, useCurrentUser } from "@/lib/store";
 import {
@@ -206,12 +211,6 @@ function HistoryCard({
         </h3>
         <p className="mt-1 text-13 text-muted">
           {order.service}, {order.weight}
-<<<<<<< HEAD
-        </p>
-        <p className="mt-1 text-13 text-muted">
-          Zona {order.zoneId} ({zone?.name ?? "Zona"})
-=======
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
         </p>
 
         {/* Alamat yang dikunjungi */}
@@ -231,15 +230,6 @@ function HistoryCard({
           {isPickup ? "Jemput selesai " : "Antar selesai "}
           {formatTime(at)} WIB
         </span>
-<<<<<<< HEAD
-        <span className="font-medium text-ink">
-          {isPickupFinished ? "Penjemputan" : "Pengantaran"}
-        </span>
-      </div>
-
-      <div className="border-t border-rule pt-3">
-=======
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
         <button
           type="button"
           onClick={onOpen}
@@ -387,11 +377,8 @@ export function DriverClient() {
   const deliveryTasks = taskList.delivery;
   const tasks = [...pickupTasks, ...deliveryTasks];
   const now = demoNowAt(demoMinutes);
-<<<<<<< HEAD
-=======
   const today = todayKey(now);
   const performance = driverPerformance(history, today);
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
   const taskCodes = tasks.map((order) => order.code);
   const taskCodeKey = taskCodes.join("|");
   const unseen =
@@ -778,20 +765,6 @@ export function DriverClient() {
       ) : (
         /* Konten Tab Riwayat */
         <div className="px-5 pb-8 pt-4">
-<<<<<<< HEAD
-          <div className="rounded-card border border-rule bg-paper-hi p-4">
-            <p className="text-xs font-medium text-muted">
-              Total Tugas Selesai
-            </p>
-            <p className="mt-1 text-2xl font-bold text-ink">
-              {history.length}
-              <span className="ml-1.5 text-xs font-normal text-muted">
-                pesanan
-              </span>
-            </p>
-            <p className="mt-2 border-t border-rule pt-2 text-xs text-muted">
-              {zoneSummary}
-=======
           {/* Rekap capaian kinerja kurir */}
           <div className="rounded-card border border-rule bg-paper-hi p-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -817,7 +790,6 @@ export function DriverClient() {
             </div>
             <p className="mt-3 border-t border-rule pt-2 text-xs text-muted">
               Dihitung dari tugas yang Anda selesaikan sendiri.
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
             </p>
           </div>
 
@@ -828,11 +800,7 @@ export function DriverClient() {
                 Belum ada riwayat tugas
               </p>
               <p className="mt-1 text-xs text-muted">
-<<<<<<< HEAD
-                Pesanan yang selesai di zona Anda akan tersimpan di sini.
-=======
                 Penjemputan dan pengantaran yang Anda selesaikan akan tersimpan di sini.
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
               </p>
             </div>
           ) : (
@@ -943,14 +911,10 @@ export function DriverClient() {
           <Button
             variant="secondary"
             className="h-12 w-full rounded-control"
-<<<<<<< HEAD
-            onClick={() => setDetailOrderCode(null)}
-=======
             onClick={() => {
               setDetailOrderCode(null);
               setDetailLeg(null);
             }}
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
           >
             Tutup
           </Button>

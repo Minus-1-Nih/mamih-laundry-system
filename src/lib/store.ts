@@ -870,6 +870,14 @@ export const useAppStore = create<AppState>()(
       name: "laundria-demo-v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      // v1: MNI-21 set the session hours (cutoffs 20.00 / 21.00), so older
+      // blobs take the seeded sessions instead of their stale ones.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        if (version < 1) return { ...state, sessions: seedSessions };
+        return state;
+      },
       partialize: (state) => ({
         users: state.users,
         zones: state.zones,

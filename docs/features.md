@@ -54,8 +54,5 @@ What the app does today, verified 2026-11-16 by running the app and logging in a
 - A claim is tracked by `assignedAt` plus `driverId`. A bare `driverId` on old rows is only the last actor, not a claim. Only the holder (or an admin) can complete a leg, and releasing is possible until the leg is done.
 - Admin/owner can reassign or release a courier from the order detail drawer; every claim, release, and reassignment is recorded in the order's assignment log. Pickup and delivery credits are stored per leg (`pickupDriverId` / `deliveryDriverId`), so a different delivery courier does not erase the pickup credit.
 - The driver tab badge counts tasks not yet seen in this browser (`seenTaskCodes`). The first `/driver` load seeds the list, so the badge only appears for tasks that arrive later.
-<<<<<<< HEAD
-=======
 - The driver history tab lists only legs that driver completed (`src/lib/driver-history.ts`, per-leg credit via `pickupDriverId` / `deliveryDriverId`), grouped by completion day with the address of each stop. The summary counts today and all-time pickups and deliveries. Driver completions are stamped with the demo clock (`demoNowAt(demoMinutes)`), so they land on the demo day.
->>>>>>> 27c509f (MNI-12 Modul Riwayat & Rincian Pesanan)
 - The driver profile sheet has a demo session switch (Penjemputan 14.00 / Pengantaran 18.00) because the demo clock is frozen mid-pickup; the switch only changes `demoMinutes`, not real time.
