@@ -49,8 +49,8 @@ export const seedAddresses: CustomerAddress[] = [
 ];
 
 export const seedSessions: OperationalSession[] = [
-  { type: "pickup", start: "12.00", cutoff: "16.00", end: "21.00", capacity: 20, open: true },
-  { type: "delivery", start: "18.00", cutoff: "16.00", end: "22.00", capacity: 12, open: true },
+  { type: "pickup", start: "12.00", cutoff: "20.00", end: "21.00", capacity: 20, open: true },
+  { type: "delivery", start: "18.00", cutoff: "21.00", end: "22.00", capacity: 12, open: true },
 ];
 
 export const seedUsers: User[] = [

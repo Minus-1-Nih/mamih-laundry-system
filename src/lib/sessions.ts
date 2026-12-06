@@ -20,10 +20,10 @@ export const SESSION_TYPES: SessionType[] = ["pickup", "delivery"];
 
 /**
  * The outlet itself opens earlier than the courier windows: walk-in customers
- * can drop laundry from 08.00, while pickup starts at 12.00 and delivery runs
+ * can drop laundry from 07.00, while pickup starts at 12.00 and delivery runs
  * into the evening.
  */
-export const OUTLET_OPEN = "08.00";
+export const OUTLET_OPEN = "07.00";
 export const OUTLET_CLOSE = "22.00";
 
 /** How many days ahead allocation may search before giving up. */
