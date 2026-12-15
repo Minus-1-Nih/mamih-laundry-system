@@ -26,14 +26,15 @@ test.describe("TC.DRV.008 - Penanganan tampilan apabila tidak ada tugas aktif (E
     // Buka halaman /driver — pastikan tidak blank
     await expect(page.locator("body")).not.toBeEmpty();
 
-    // Cek apakah ada tugas pengantaran — jika 0, filter Pengantaran akan memicu empty state
-    // Strategi: selesaikan semua tugas penjemputan dulu, lalu filter Pengantaran
-    // ATAU: langsung klik filter yang sudah kosong (Pengantaran = 0 di data demo Rizky)
-
-    // Klik filter chip Pengantaran
-    const deliveryFilter = page.getByRole("button", { name: /Pengantaran/i }).first();
+    // Pada 14.00 sesi pengantaran belum dimulai, jadi filter Pengantaran kosong.
+    const deliveryFilter = page.getByRole("button", { name: /^Pengantaran \(/ });
     await expect(deliveryFilter).toBeVisible({ timeout: 5000 });
     await deliveryFilter.click();
+
+    // Verifikasi: pesan empty state spesifik kategori tampil
+    await expect(
+      page.getByText("Tidak ada tugas pengantaran di sesi ini"),
+    ).toBeVisible();
 
     // Verifikasi: Tidak ada blank screen — heading driver masih tampil
     await expect(page.getByRole("heading", { name: /Halo,/i })).toBeVisible();
@@ -46,35 +47,39 @@ test.describe("TC.DRV.008 - Penanganan tampilan apabila tidak ada tugas aktif (E
     page,
   }) => {
     // Selesaikan semua kartu penjemputan yang ada agar filter Penjemputan = 0
-    const pickupCards = page.locator("article").filter({ hasText: "Menunggu Penjemputan" });
-    const pickupCount = await pickupCards.count();
+    const pendingPickup = page
+      .locator("article")
+      .filter({ hasText: "Menunggu Penjemputan" });
 
-    for (let i = 0; i < pickupCount; i++) {
-      const card = page.locator("article").filter({ hasText: "Menunggu Penjemputan" }).first();
+    while ((await pendingPickup.count()) > 0) {
+      const card = pendingPickup.first();
+
+      // Klaim dulu, baru selesaikan (alur MNI-9)
+      await card.getByRole("button", { name: "Ambil Tugas" }).click();
       await card.getByRole("button", { name: "Selesaikan Penjemputan" }).click();
       await page.getByRole("button", { name: "Ya, Selesaikan Penjemputan" }).click();
       // Tunggu modal tutup sebelum lanjut
       await expect(
         page.getByRole("dialog", { name: "Konfirmasi Penjemputan" })
       ).not.toBeVisible({ timeout: 5000 });
-      await page.waitForTimeout(300);
     }
 
     // Klik filter Penjemputan (sekarang = 0)
-    const penjemputanFilter = page.getByRole("button", { name: /Penjemputan/i }).first();
+    const penjemputanFilter = page.getByRole("button", { name: /^Penjemputan \(/ });
     await penjemputanFilter.click();
 
     // Verifikasi 1: Tidak ada blank screen — heading driver masih tampil
     await expect(page.getByRole("heading", { name: /Halo,/i })).toBeVisible();
 
-    // Verifikasi 2: Tidak ada kartu penjemputan yang muncul
+    // Verifikasi 2: Pesan empty state spesifik tampil
     await expect(
-      page.locator("article").filter({ hasText: "Menunggu Penjemputan" })
-    ).not.toBeVisible({ timeout: 3000 }).catch(() => {
-      // Tidak ada sama sekali — ini yang diharapkan, bukan error
-    });
+      page.getByText("Tidak ada tugas penjemputan di sesi ini"),
+    ).toBeVisible();
 
-    // Verifikasi 3: Tab navigasi masih tampil (halaman tidak rusak)
+    // Verifikasi 3: Tidak ada kartu penjemputan yang muncul
+    await expect(page.locator("article")).toHaveCount(0);
+
+    // Verifikasi 4: Tab navigasi masih tampil (halaman tidak rusak)
     await expect(page.getByRole("button", { name: /Riwayat Tugas Selesai/i })).toBeVisible();
   });
 });

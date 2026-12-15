@@ -29,7 +29,6 @@ import { legFor } from "@/lib/sessions";
 import { useAppStore, useCurrentUser } from "@/lib/store";
 import {
   DEMO_SESSION_MINUTES,
-  demoNowAt,
   driverTasks,
   type DriverTaskList,
 } from "@/lib/tasks";
@@ -63,26 +62,30 @@ function SectionHeading({ title, count }: { title: string; count: number }) {
 
 function TaskCard({
   order,
+  mine,
   isPendingSync,
+  onClaim,
   onConfirm,
 }: {
   order: Order;
+  mine: boolean;
   isPendingSync?: boolean;
+  onClaim: (order: Order) => void;
   onConfirm: (order: Order, action: DriverAction) => void;
 }) {
   const pickup = order.status === "menunggu";
   const actionType: DriverAction = pickup ? "pickup" : "delivery";
 
   return (
-    <article className="rounded-2xl border border-[#E2E8E4] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+    <article className="rounded-card border border-rule bg-paper-hi p-4 shadow-sm transition-shadow hover:shadow-md">
       {/* Header Kartu: Kode Pesanan, Status & Indikator Pending Sync */}
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8E4] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-rule pb-3">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold tracking-tight text-[#1F2937]">
+          <span className="font-mono text-sm font-bold tracking-tight text-ink">
             {order.code}
           </span>
           {isPendingSync ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+            <span className="inline-flex items-center gap-1 rounded-full border border-waiting-fg bg-waiting-bg px-2 py-0.5 text-xs font-semibold text-waiting-fg">
               <CloudOff className="h-3 w-3" />
               Menunggu Sinkronisasi
             </span>
@@ -173,14 +176,14 @@ function HistoryCard({
     );
 
   return (
-    <article className="rounded-2xl border border-[#E2E8E4] bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8E4] pb-3">
+    <article className="rounded-card border border-rule bg-paper-hi p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-rule pb-3">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold tracking-tight text-[#1F2937]">
+          <span className="font-mono text-sm font-bold tracking-tight text-ink">
             {order.code}
           </span>
           {isPendingSync ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+            <span className="inline-flex items-center gap-1 rounded-full border border-waiting-fg bg-waiting-bg px-2 py-0.5 text-xs font-semibold text-waiting-fg">
               <CloudOff className="h-3 w-3" />
               Menunggu Sinkronisasi
             </span>
@@ -338,7 +341,6 @@ export function DriverClient() {
   const pickupTasks = taskList.pickup;
   const deliveryTasks = taskList.delivery;
   const tasks = [...pickupTasks, ...deliveryTasks];
-  const now = demoNowAt(demoMinutes);
   const taskCodes = tasks.map((order) => order.code);
   const taskCodeKey = taskCodes.join("|");
   const unseen =
@@ -423,7 +425,7 @@ export function DriverClient() {
 
       toast({
         title: "Tersimpan di antrean offline (LocalStorage). Otomatis disinkronkan saat terhubung kembali.",
-        tone: "info",
+        tone: "success",
       });
     } else {
       toast({
@@ -445,15 +447,18 @@ export function DriverClient() {
 
   const showPickup = filter !== "delivery";
   const showDelivery = filter !== "pickup";
+  const visibleTaskCount =
+    (showPickup ? pickupTasks.length : 0) +
+    (showDelivery ? deliveryTasks.length : 0);
 
   return (
     <div className="font-driver bg-paper">
       {/* Banner Peringatan Mode Offline */}
       {!driverOnline ? (
-        <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-13 font-medium text-amber-900">
+        <div className="border-b border-waiting-fg bg-waiting-bg px-5 py-3 text-13 font-medium text-waiting-fg">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-danger-fg animate-pulse" />
               <span>
                 Mode offline aktif.{" "}
                 {(offlineSyncQueue ?? []).length > 0
@@ -497,7 +502,7 @@ export function DriverClient() {
               } else {
                 toast({
                   title: "Mode offline diaktifkan secara manual.",
-                  tone: "info",
+                  tone: "success",
                 });
               }
             }}
@@ -596,10 +601,23 @@ export function DriverClient() {
             {taskList.heldByOthers} tugas dipegang kurir lain.
           </p>
         ) : null}
+
+        {tasks.length > 0 ? (
+          <a
+            href="#daftar-tugas"
+            className="mt-3 flex h-10 items-center justify-between rounded-control border border-rule bg-paper-hi px-3.5 text-xs font-medium text-ink sm:hidden"
+          >
+            <span>{tasks.length} tugas menunggu</span>
+            <span className="text-accent">Lihat daftar &rarr;</span>
+          </a>
+        ) : null}
       </section>
 
       {/* Navigasi Tab */}
-      <div className="mx-5 mt-5 flex rounded-xl border border-[#E2E8E4] bg-white p-1 shadow-sm">
+      <div
+        id="daftar-tugas"
+        className="mx-5 mt-5 flex scroll-mt-20 rounded-control border border-rule bg-paper-hi p-1 shadow-sm"
+      >
         <button
           type="button"
           onClick={openActiveTab}
@@ -675,7 +693,9 @@ export function DriverClient() {
                   <TaskCard
                     key={order.code}
                     order={order}
+                    mine={Boolean(order.assignedAt) && order.driverId === user.id}
                     isPendingSync={isOrderPendingSync(order.code)}
+                    onClaim={handleClaim}
                     onConfirm={openConfirm}
                   />
                 ))}
@@ -692,7 +712,9 @@ export function DriverClient() {
                   <TaskCard
                     key={order.code}
                     order={order}
+                    mine={Boolean(order.assignedAt) && order.driverId === user.id}
                     isPendingSync={isOrderPendingSync(order.code)}
+                    onClaim={handleClaim}
                     onConfirm={openConfirm}
                   />
                 ))}
@@ -701,11 +723,15 @@ export function DriverClient() {
           ) : null}
 
           {/* Tampilan Jika Tidak Ada Tugas */}
-          {tasks.length === 0 ? (
+          {visibleTaskCount === 0 ? (
             <div className="mt-4 rounded-card border border-dashed border-rule bg-paper-hi px-5 py-12 text-center">
               <PackageCheck className="mx-auto h-8 w-8 text-accent" />
               <p className="mt-3 text-sm font-semibold text-ink">
-                Tidak ada tugas di sesi ini
+                {filter === "pickup"
+                  ? "Tidak ada tugas penjemputan di sesi ini"
+                  : filter === "delivery"
+                    ? "Tidak ada tugas pengantaran di sesi ini"
+                    : "Tidak ada tugas di sesi ini"}
               </p>
               <p className="mt-1 text-xs text-muted">
                 {taskList.nextSession

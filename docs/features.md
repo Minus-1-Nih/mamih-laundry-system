@@ -28,7 +28,7 @@ What the app does today, verified 2026-11-16 by running the app and logging in a
 | Masuk driver | `/masuk/driver` | none | `?next=` | "Masuk sebagai Driver." |
 | Dashboard | `/admin` | `/admin` layout | — | "Dashboard operasional"; "Status pesanan hari ini"; "Sebaran zona hari ini" |
 | Kelola pesanan | `/admin/pesanan` | `/admin` layout | `?detail=`, `?status=`, `?hapus=` | "Menampilkan 11 dari 20 pesanan" |
-| Input pesanan | `/admin/pesanan/baru` | `/admin` layout | — | "Tempel pesan WhatsApp" |
+| Input pesanan | `/admin/pesanan/baru` | `/admin` layout | — | "Detail pesanan"; "Pesan WhatsApp (opsional)" |
 | Zona & Driver | `/admin/zona-driver` | `/admin` layout | — | "Belum termasuk cakupan prototipe" |
 | Pelanggan | `/admin/pelanggan` | `/admin` layout | — | "Belum termasuk cakupan prototipe" |
 | Laporan | `/admin/laporan` | `/admin` layout | — | "Belum termasuk cakupan prototipe" |
@@ -42,7 +42,9 @@ What the app does today, verified 2026-11-16 by running the app and logging in a
 
 - Guards live in layouts, not pages: `/admin`, `/driver`, `/akun`. `/admin/akun` adds a nested owner-only guard (`RoleGuard role="admin" adminLevel="owner"`).
 - An `adminLevel` mismatch redirects to `/admin`; a role mismatch redirects to that section's login with `?next=` the current path (e.g. a driver opening `/admin/akun` lands on `/masuk/admin?next=%2Fadmin%2Fakun`).
-- State lives in `localStorage["laundria-demo-v2"]`; the profile is stored with it, so a stale profile shows stale data. Clearing site data is the only reset.
+- State lives in `localStorage["laundria-demo-v2"]`; tabs in the same browser follow each other's order writes through the `storage` event, so a tracking tab updates without a reload. `currentUserId` and `driverOnline` stay per-tab, so two tabs can hold different roles. Different browsers or devices share nothing — that needs a backend. Clearing site data is the only reset.
+- Wrong-portal logins keep the error and add a link to the matching portal (Pelanggan, Admin, Owner, Driver); the password is never carried across.
+- `/admin/pesanan/baru` renders the order form immediately for manual entry; pasting a WhatsApp message and parsing only pre-fills it. A rejected zone echoes the typed value and the valid options, and a partial service match (e.g. "Cuci Helm" -> Helm) shows a warning.
 - The demo clock is frozen at 4 November 2026, 14.00 WIB (`src/lib/demo-date.ts`); seed dates and every "today" label derive from it.
 - Operating hours are 08.00-22.00 WIB. Walk-in drop-off is open from 08.00, pickup runs 12.00-21.00, and delivery runs 18.00-22.00, so the two courier windows overlap in the evening. `operatingHours()` owns the outlet window; `serviceHours()` is the earliest pickup start to the latest delivery end.
 - Dashboard counts only orders created today (`todayOrders`). Older unfinished orders appear as a separate backlog warning and are never folded into today's total, status breakdown, or zone breakdown. Revenue stays on `/admin/laporan`.

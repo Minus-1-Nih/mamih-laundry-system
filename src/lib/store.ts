@@ -33,6 +33,8 @@ import {
 } from "@/lib/tasks";
 import type {
   AdminLevel,
+  AssignmentEvent,
+  CustomerAddress,
   OfflineSyncItem,
   Order,
   OrderStatus,
@@ -46,7 +48,19 @@ import type {
 
 type Result<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : T))
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** Set when the credentials were valid but the portal was wrong. */
+      role?: Role;
+      adminLevel?: AdminLevel;
+    };
+
+/**
+ * localStorage key for the persisted demo. Shared with StoreProvider so the
+ * cross-tab listener knows which writes to react to.
+ */
+export const PERSIST_KEY = "laundria-demo-v2";
 
 export interface LoginInput {
   identifier: string;
@@ -116,10 +130,19 @@ interface AppState {
   currentUserId: string | null;
   hydrated: boolean;
   driverOnline: boolean;
+  /** WIB minutes used by the driver task pool; 14.00 by default, 18.00 for delivery. */
+  demoMinutes: number;
+  /** Task codes each driver has already seen, for the "new task" badge. */
+  seenTaskCodes: Record<string, string[]>;
   offlineSyncQueue: OfflineSyncItem[];
 
   setHydrated: (value: boolean) => void;
   setDriverOnline: (value: boolean) => void;
+  setDemoMinutes: (minutes: number) => void;
+  markTasksSeen: (codes: string[]) => void;
+  claimOrder: (code: string) => Result;
+  releaseOrder: (code: string) => Result;
+  reassignOrder: (code: string, driverId: string) => Result;
   queueOfflineAction: (item: Omit<OfflineSyncItem, "id" | "timestamp">) => void;
   syncOfflineQueue: () => { syncedCount: number };
   clearOfflineQueue: () => void;
@@ -222,10 +245,193 @@ export const useAppStore = create<AppState>()(
       currentUserId: null,
       hydrated: false,
       driverOnline: true,
+      demoMinutes: DEMO_MINUTES,
+      seenTaskCodes: {},
       offlineSyncQueue: [],
 
       setHydrated: (value) => set({ hydrated: value }),
       setDriverOnline: (value) => set({ driverOnline: value }),
+      setDemoMinutes: (minutes) =>
+        set({
+          demoMinutes: Math.max(0, Math.min(1439, Math.round(minutes))),
+        }),
+      markTasksSeen: (codes) => {
+        const userId = get().currentUserId;
+        if (!userId) return;
+        set((state) => ({
+          seenTaskCodes: {
+            ...state.seenTaskCodes,
+            [userId]: [...new Set(codes)],
+          },
+        }));
+      },
+
+      claimOrder: (code) => {
+        const state = get();
+        const order = state.orders.find(
+          (item) => item.code === code && !item.deletedAt,
+        );
+        if (!order) return { ok: false, error: "Pesanan tidak ditemukan." };
+        const actor = state.users.find(
+          (user) => user.id === state.currentUserId,
+        );
+        if (!actor || actor.role !== "driver") {
+          return {
+            ok: false,
+            error: "Hanya kurir yang dapat mengambil tugas.",
+          };
+        }
+        if (order.assignedAt && order.driverId === actor.id) {
+          return { ok: true };
+        }
+        if (order.assignedAt && order.driverId) {
+          const holder = state.users.find(
+            (user) => user.id === order.driverId,
+          );
+          return {
+            ok: false,
+            error: `Tugas ini sudah diambil ${holder?.name ?? "kurir lain"}.`,
+          };
+        }
+
+        const gate = canClaim(
+          order,
+          actor,
+          state.sessions,
+          state.demoMinutes,
+        );
+        if (!gate.ok) return gate;
+
+        const leg = taskLeg(order);
+        const event: AssignmentEvent = {
+          action: "claim",
+          leg,
+          driverId: actor.id,
+          driverName: actor.name,
+          at: DEMO_NOW_ISO,
+          by: actor.name,
+        };
+
+        set((current) => ({
+          orders: current.orders.map((item) =>
+            item.code === code
+              ? {
+                  ...item,
+                  driverId: actor.id,
+                  assignedAt: DEMO_NOW_ISO,
+                  assignedBy: actor.name,
+                  pickupDriverId:
+                    leg === "pickup" ? actor.id : item.pickupDriverId,
+                  deliveryDriverId:
+                    leg === "delivery" ? actor.id : item.deliveryDriverId,
+                  assignments: [...(item.assignments ?? []), event],
+                }
+              : item,
+          ),
+        }));
+        return { ok: true };
+      },
+
+      releaseOrder: (code) => {
+        const state = get();
+        const order = state.orders.find(
+          (item) => item.code === code && !item.deletedAt,
+        );
+        if (!order) return { ok: false, error: "Pesanan tidak ditemukan." };
+        const actor = state.users.find(
+          (user) => user.id === state.currentUserId,
+        );
+        if (!actor) {
+          return { ok: false, error: "Sesi pengguna tidak ditemukan." };
+        }
+
+        const gate = canRelease(order, actor);
+        if (!gate.ok) return gate;
+
+        const leg = taskLeg(order);
+        const holderName =
+          state.users.find((user) => user.id === order.driverId)?.name ??
+          "Kurir";
+        const event: AssignmentEvent = {
+          action: "release",
+          leg,
+          driverId: undefined,
+          driverName: holderName,
+          at: DEMO_NOW_ISO,
+          by: actor.name,
+        };
+
+        set((current) => ({
+          orders: current.orders.map((item) =>
+            item.code === code
+              ? {
+                  ...item,
+                  driverId: undefined,
+                  assignedAt: undefined,
+                  assignedBy: undefined,
+                  pickupDriverId:
+                    leg === "pickup" ? undefined : item.pickupDriverId,
+                  deliveryDriverId:
+                    leg === "delivery" ? undefined : item.deliveryDriverId,
+                  assignments: [...(item.assignments ?? []), event],
+                }
+              : item,
+          ),
+        }));
+        return { ok: true };
+      },
+
+      reassignOrder: (code, driverId) => {
+        const state = get();
+        const order = state.orders.find(
+          (item) => item.code === code && !item.deletedAt,
+        );
+        if (!order) return { ok: false, error: "Pesanan tidak ditemukan." };
+        const actor = state.users.find(
+          (user) => user.id === state.currentUserId,
+        );
+        if (!actor || actor.role !== "admin") {
+          return {
+            ok: false,
+            error: "Hanya admin outlet yang dapat menugaskan kurir.",
+          };
+        }
+        const target = state.users.find((user) => user.id === driverId);
+        if (!target) return { ok: false, error: "Kurir tidak ditemukan." };
+
+        const gate = canReassign(order, target);
+        if (!gate.ok) return gate;
+
+        const leg = taskLeg(order);
+        const event: AssignmentEvent = {
+          action: "assign",
+          leg,
+          driverId: target.id,
+          driverName: target.name,
+          at: DEMO_NOW_ISO,
+          by: actor.name,
+        };
+
+        set((current) => ({
+          orders: current.orders.map((item) =>
+            item.code === code
+              ? {
+                  ...item,
+                  driverId: target.id,
+                  assignedAt: DEMO_NOW_ISO,
+                  assignedBy: actor.name,
+                  pickupDriverId:
+                    leg === "pickup" ? target.id : item.pickupDriverId,
+                  deliveryDriverId:
+                    leg === "delivery" ? target.id : item.deliveryDriverId,
+                  assignments: [...(item.assignments ?? []), event],
+                }
+              : item,
+          ),
+        }));
+        return { ok: true };
+      },
+
       queueOfflineAction: (item) => {
         const queueItem: OfflineSyncItem = {
           ...item,
@@ -264,7 +470,7 @@ export const useAppStore = create<AppState>()(
               : expectedRole === "driver"
                 ? "Driver"
                 : "Pelanggan";
-          return { ok: false, error: `Akun ini bukan akun ${label}.` };
+          return { ok: false, error: `Akun ini bukan akun ${label}.`, role: user.role, adminLevel: user.adminLevel };
         }
         if (
           expectedRole === "admin" &&
@@ -277,6 +483,8 @@ export const useAppStore = create<AppState>()(
               expectedLevel === "owner"
                 ? "Akun ini bukan akun Owner."
                 : "Akun Owner harus masuk melalui halaman Owner.",
+            role: user.role,
+            adminLevel: user.adminLevel,
           };
         }
 
@@ -504,8 +712,32 @@ export const useAppStore = create<AppState>()(
         const order = state.orders.find((item) => item.code === code);
         if (!order) return { ok: false, error: "Pesanan tidak ditemukan." };
         const actor = state.users.find((user) => user.id === state.currentUserId);
-        const by = actor?.name ?? "Sistem";
-        const nowIso = timestamp || new Date(Date.now()).toISOString();
+        if (!actor) {
+          return { ok: false, error: "Sesi pengguna tidak ditemukan." };
+        }
+
+        const gate = canAdvance(actor.role, order.status, status);
+        if (!gate.ok) return gate;
+
+        if (actor.role === "driver") {
+          if (!order.assignedAt || order.driverId !== actor.id) {
+            const holder = state.users.find(
+              (user) => user.id === order.driverId,
+            );
+            return {
+              ok: false,
+              error: holder
+                ? `Tugas ini dipegang ${holder.name}.`
+                : "Ambil tugas ini dulu sebelum menyelesaikan.",
+            };
+          }
+        }
+
+        const by = actor.name;
+        const completedPickup = status === "dicuci";
+        const completedDelivery = status === "selesai";
+        const released = completedPickup || completedDelivery;
+        const nowIso = timestamp || DEMO_NOW_ISO;
 
         set((current) => ({
           orders: current.orders.map((item) =>
@@ -639,6 +871,8 @@ export const useAppStore = create<AppState>()(
           sessions: seedSessions,
           currentUserId: null,
           driverOnline: true,
+          demoMinutes: DEMO_MINUTES,
+          seenTaskCodes: {},
           offlineSyncQueue: [],
           hydrated: true,
         }),
@@ -646,7 +880,7 @@ export const useAppStore = create<AppState>()(
     {
       // MNI-7 changed the order shape (session -> deliveryDate). A v1 blob
       // cannot be read safely, so the key moves and the demo reseeds once.
-      name: "laundria-demo-v2",
+      name: PERSIST_KEY,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => ({
@@ -657,6 +891,8 @@ export const useAppStore = create<AppState>()(
         sessions: state.sessions,
         currentUserId: state.currentUserId,
         driverOnline: state.driverOnline,
+        demoMinutes: state.demoMinutes,
+        seenTaskCodes: state.seenTaskCodes,
         offlineSyncQueue: state.offlineSyncQueue ?? [],
       }),
     },

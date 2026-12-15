@@ -38,6 +38,9 @@ test.describe("TC.DRV.004 - Pembatalan pembaruan status pada modal konfirmasi", 
       .locator("span.font-mono")
       .innerText();
 
+    // Klaim tugas lebih dulu supaya tombol selesai muncul
+    await firstPickupCard.getByRole("button", { name: "Ambil Tugas" }).click();
+
     // --- Langkah 1: Klik tombol Selesaikan Penjemputan pada kartu tugas ---
     const actionButton = firstPickupCard.getByRole("button", {
       name: "Selesaikan Penjemputan",

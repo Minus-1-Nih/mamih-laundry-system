@@ -229,7 +229,7 @@ const aliasIndex = serviceCatalog
 /** Longest alias wins, so "cuci kering setrika" beats "setrika". */
 export function matchService(
   text: string,
-): { service: CatalogService; via: "exact" | "alias" } | null {
+): { service: CatalogService; via: "exact" | "alias" | "partial" } | null {
   const normalized = normalizeServiceText(text);
   if (!normalized) return null;
 
@@ -241,7 +241,10 @@ export function matchService(
   const padded = ` ${normalized} `;
   for (const entry of aliasIndex) {
     if (padded.includes(` ${entry.alias} `)) {
-      return { service: entry.service, via: "alias" };
+      return {
+        service: entry.service,
+        via: normalized === entry.alias ? "alias" : "partial",
+      };
     }
   }
   return null;

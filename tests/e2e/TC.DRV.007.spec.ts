@@ -22,7 +22,7 @@ test.describe("TC.DRV.007 - Tampilan rekapitulasi riwayat tugas selesai dan rinc
   test("Langkah 1 & 2: Tab riwayat menampilkan ringkasan dan modal rincian read-only dapat dibuka", async ({
     page,
   }) => {
-    // === SETUP: Selesaikan satu tugas penjemputan supaya ada riwayat ===
+    // === SETUP: Klaim lalu selesaikan satu tugas penjemputan supaya ada riwayat ===
     const firstPickupCard = page
       .locator("article")
       .filter({ hasText: "Menunggu Penjemputan" })
@@ -31,6 +31,8 @@ test.describe("TC.DRV.007 - Tampilan rekapitulasi riwayat tugas selesai dan rinc
 
     // Catat nama pelanggan untuk verifikasi di modal
     const customerName = await firstPickupCard.locator("h3").innerText();
+
+    await firstPickupCard.getByRole("button", { name: "Ambil Tugas" }).click();
 
     // Selesaikan tugas
     await firstPickupCard.getByRole("button", { name: "Selesaikan Penjemputan" }).click();

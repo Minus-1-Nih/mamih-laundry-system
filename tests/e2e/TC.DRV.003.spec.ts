@@ -43,6 +43,13 @@ test.describe("TC.DRV.003 - Pembaruan status penyelesaian tugas penjemputan (1-K
       .innerText();
     const targetCustomerName = await firstPickupCard.locator("h3").innerText();
 
+    // --- Langkah 0: Klaim tugas terlebih dahulu ---
+    // Sejak alur klaim (MNI-9), tombol selesai baru aktif setelah kurir memegang tugas.
+    await firstPickupCard.getByRole("button", { name: "Ambil Tugas" }).click();
+    await expect(
+      page.getByText("Tugas diambil. Selesaikan saat sudah di lokasi."),
+    ).toBeVisible();
+
     // --- Langkah 1: Klik tombol aksi Selesaikan Penjemputan ---
     const actionButton = firstPickupCard.getByRole("button", {
       name: "Selesaikan Penjemputan",
@@ -57,7 +64,7 @@ test.describe("TC.DRV.003 - Pembaruan status penyelesaian tugas penjemputan (1-K
     await expect(confirmModalHeading).toBeVisible();
 
     // Memverifikasi modal menampilkan kode pesanan dan nama pelanggan yang tepat
-    const modal = page.getByRole('dialog', { name: 'Konfirmasi Penjemputan' });
+    const modal = page.getByRole("dialog", { name: "Konfirmasi Penjemputan" });
     await expect(modal.getByText(targetOrderCode)).toBeVisible();
     await expect(modal.getByText(targetCustomerName)).toBeVisible();
 

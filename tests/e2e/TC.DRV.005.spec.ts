@@ -28,7 +28,7 @@ test.describe("TC.DRV.005 - Penyimpanan status tugas secara lokal saat offline",
     await expect(toggleBtn).toBeVisible({ timeout: 10000 });
     await toggleBtn.click();
 
-    // Verifikasi 1a: Banner peringatan mode offline muncul (bg-amber-50)
+    // Verifikasi 1a: Banner peringatan mode offline muncul
     await expect(
       page.getByText(/Mode offline aktif/i)
     ).toBeVisible({ timeout: 5000 });
@@ -47,18 +47,19 @@ test.describe("TC.DRV.005 - Penyimpanan status tugas secara lokal saat offline",
   test("Langkah 2: Pembaruan status tersimpan ke antrean lokal saat offline", async ({
     page,
   }) => {
-    // Aktifkan mode offline via toggle
-    const toggleBtn = page.getByRole("button", { name: /Online|Offline/i }).first();
-    await expect(toggleBtn).toBeVisible({ timeout: 10000 });
-    await toggleBtn.click();
-    await expect(page.getByText(/Mode offline aktif/i)).toBeVisible({ timeout: 5000 });
-
-    // Pastikan ada kartu penjemputan
+    // Klaim tugas saat masih online, lalu putuskan koneksi sebelum menyelesaikan
     const firstPickupCard = page
       .locator("article")
       .filter({ hasText: "Menunggu Penjemputan" })
       .first();
     await expect(firstPickupCard).toBeVisible({ timeout: 10000 });
+    await firstPickupCard.getByRole("button", { name: "Ambil Tugas" }).click();
+
+    // Aktifkan mode offline via toggle
+    const toggleBtn = page.getByRole("button", { name: /Online|Offline/i }).first();
+    await expect(toggleBtn).toBeVisible({ timeout: 10000 });
+    await toggleBtn.click();
+    await expect(page.getByText(/Mode offline aktif/i)).toBeVisible({ timeout: 5000 });
 
     // Klik tombol Selesaikan Penjemputan
     const actionBtn = firstPickupCard.getByRole("button", {

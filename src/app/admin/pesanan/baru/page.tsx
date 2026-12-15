@@ -58,16 +58,17 @@ Patokan:
 Jadwal: 4 Nov, 14:00
 Catatan:`;
 
-const knownFields = [
-  "Nama",
-  "No HP",
-  "Layanan",
-  "Paket",
-  "Zona",
-  "Patokan",
-  "Jadwal",
-  "Catatan",
-];
+const blankOrder: ParsedOrder = {
+  customerName: "",
+  phone: "",
+  service: "",
+  tier: "",
+  zoneId: "",
+  landmark: "",
+  schedule: "",
+  scheduleDate: todayKey(),
+  note: "",
+};
 
 function joinLabels(labels: string[]): string {
   if (labels.length <= 1) return labels[0] ?? "";
@@ -122,7 +123,7 @@ export default function AdminNewOrderPage() {
 
   const [raw, setRaw] = useState("");
   const [stage, setStage] = useState<"input" | "parsed">("input");
-  const [data, setData] = useState<ParsedOrder | null>(null);
+  const [data, setData] = useState<ParsedOrder | null>(blankOrder);
   const [errors, setErrors] = useState<
     Partial<Record<keyof ParsedOrder, string>>
   >({});
@@ -183,7 +184,7 @@ export default function AdminNewOrderPage() {
 
   const subtitle =
     stage === "input"
-      ? "Tempel pesan WhatsApp, parse otomatis, lalu periksa hasilnya sebelum disimpan"
+      ? "Isi form secara manual, atau tempel pesan WhatsApp untuk mengisi otomatis"
       : formError
         ? "Pesan tidak mengikuti template, periksa kembali"
         : missingFields.length
@@ -327,7 +328,7 @@ export default function AdminNewOrderPage() {
   function resetForm() {
     setRaw("");
     setStage("input");
-    setData(null);
+    setData(blankOrder);
     setErrors({});
     setWarnings({});
     setInferred([]);
@@ -371,10 +372,10 @@ export default function AdminNewOrderPage() {
         <section className="border border-rule bg-paper p-5">
           <PanelHead
             index="01"
-            title={stage === "input" ? "Tempel pesan WhatsApp" : "Pesan WhatsApp"}
+            title={stage === "input" ? "Pesan WhatsApp (opsional)" : "Pesan WhatsApp"}
             note={
               stage === "input"
-                ? "Salin template dari pelanggan, lalu tempel di bawah ini."
+                ? "Tempel pesan pelanggan untuk mengisi form otomatis. Form di kanan tetap bisa diisi manual."
                 : "Pesan asli dari pelanggan, tersimpan sebagai referensi."
             }
           />
@@ -408,8 +409,8 @@ export default function AdminNewOrderPage() {
                     ? formError
                     : missingFields.length
                       ? `${joinLabels(missingLabels)} tidak ditemukan`
-                      : `${requiredFound} dari 7 field wajib terbaca tanpa error`}
-                  {formError ? "" : `, diparse ${parsedAt}`}
+                      : `${requiredFound} dari ${requiredFields.length} field wajib terbaca tanpa error`}
+                  {formError ? "" : parsedAt ? `, diparse ${parsedAt}` : ""}
                 </p>
               </div>
               {unknownLines.length ? (
@@ -461,8 +462,8 @@ export default function AdminNewOrderPage() {
         <section className="border border-rule bg-paper p-5">
           <PanelHead
             index="02"
-            title="Hasil parsing"
-            note="Periksa tiap field sebelum pesanan disimpan."
+            title={stage === "input" ? "Detail pesanan" : "Hasil parsing"}
+            note="Isi manual atau periksa hasil parsing sebelum pesanan disimpan."
             aside={
               stage === "input" ? (
                 <span className="small-print flex items-center gap-1.5 text-muted">
@@ -470,7 +471,7 @@ export default function AdminNewOrderPage() {
                     aria-hidden="true"
                     className="h-1.5 w-1.5 rounded-full bg-muted/60"
                   />
-                  Menunggu pesan
+                  {requiredFound}/{requiredFields.length} wajib
                 </span>
               ) : (
                 <span
@@ -490,7 +491,7 @@ export default function AdminNewOrderPage() {
                     ? "Perlu template"
                     : missingFields.length
                       ? `${missingFields.length} field perlu dicek`
-                      : `${requiredFound}/7 wajib`}
+                      : `${requiredFound}/${requiredFields.length} wajib`}
                 </span>
               )
             }
@@ -509,54 +510,7 @@ export default function AdminNewOrderPage() {
                 Pakai contoh
               </Button>
             </div>
-          ) : stage === "input" || !data ? (
-            <>
-              <div className="mt-4 flex min-h-[260px] flex-col items-center justify-center border border-dashed border-rule bg-paper-2 px-6 py-10 text-center lg:min-h-[320px]">
-                <span className="flex h-11 w-11 items-center justify-center border border-rule bg-paper text-accent">
-                  <Check className="h-5 w-5" />
-                </span>
-                <p className="mt-4 text-sm font-semibold text-ink">
-                  Belum ada pesan yang diparse
-                </p>
-                <p className="mt-1 max-w-xs text-sm text-muted">
-                  Hasil ekstraksi nama, layanan, zona, dan jadwal akan muncul di
-                  sini untuk diperiksa.
-                </p>
-              </div>
-
-              <p className="mt-5 border-t border-rule pt-4 text-sm font-semibold text-ink">
-                Field yang dikenali parser
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {knownFields.map((label, index) => (
-                  <span
-                    key={label}
-                    className="inline-flex items-center gap-1.5 border border-rule bg-paper px-2.5 py-1 text-13 text-ink"
-                  >
-                    <span className="small-print text-muted">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {label}
-                  </span>
-                ))}
-              </div>
-
-              <p className="mt-5 border-t border-rule pt-4 text-sm font-semibold text-ink">
-                Contoh format yang valid
-              </p>
-              <pre className="mt-2 whitespace-pre-wrap border border-rule bg-paper-2 p-4 text-13 leading-relaxed text-muted">
-                {sampleOrderMessage}
-              </pre>
-              <p className="mt-4 text-13 leading-relaxed text-muted">
-                Zona menerima kode (Z1) atau nama (Sukabirus).
-                <br />
-                Jam mengikuti sesi: penjemputan{" "}
-                {sessionWindowLabel("pickup", sessions)}, pengantaran{" "}
-                {sessionWindowLabel("delivery", sessions)}. Label Sesi lama
-                diabaikan.
-              </p>
-            </>
-          ) : (
+          ) : !data ? null : (
             <>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Field
@@ -901,6 +855,12 @@ export default function AdminNewOrderPage() {
               {warnings.schedule ? (
                 <div className="mt-4 border border-waiting-fg bg-waiting-bg px-3 py-2.5 text-13 leading-relaxed text-waiting-fg">
                   {warnings.schedule}
+                </div>
+              ) : null}
+
+              {warnings.service ? (
+                <div className="mt-4 border border-waiting-fg bg-waiting-bg px-3 py-2.5 text-13 leading-relaxed text-waiting-fg">
+                  {warnings.service}
                 </div>
               ) : null}
 

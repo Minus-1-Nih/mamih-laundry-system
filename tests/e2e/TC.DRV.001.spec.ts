@@ -38,14 +38,15 @@ test.describe("TC.DRV.001 - Tampilan beranda dan daftar tugas aktif kurir per zo
     await expect(zoneBadge).toContainText("Sukabirus");
 
     // --- Step 3: Periksa Indikator Titik Status Online Hijau ---
-    // Memastikan indikator status koneksi hijau (online) muncul pada avatar & bar atas
+    // Memastikan indikator status koneksi hijau (online) muncul pada avatar & bar atas.
+    // Warna memakai token `bg-ready-bg`, bukan palet bawaan Tailwind.
     const onlineAvatarDot = page.locator("span[title='Status: Online']");
     await expect(onlineAvatarDot).toBeVisible();
-    await expect(onlineAvatarDot).toHaveClass(/bg-emerald-500/);
+    await expect(onlineAvatarDot).toHaveClass(/bg-ready-bg/);
 
     const onlineButton = page.getByRole("button", { name: /Online/i });
     await expect(onlineButton).toBeVisible();
-    await expect(onlineButton.locator(".bg-emerald-500")).toBeVisible();
+    await expect(onlineButton.locator(".bg-ready-bg")).toBeVisible();
 
     // --- Step 4: Periksa Ringkasan Jumlah Tugas Harian (Jemput & Antar) ---
     // Memastikan terdapat counter ringkasan Tugas Penjemputan dan Tugas Pengantaran ({ exact: true } untuk menghindari strict mode violation)
@@ -87,10 +88,9 @@ test.describe("TC.DRV.001 - Tampilan beranda dan daftar tugas aktif kurir per zo
     await expect(waButton).toBeVisible();
     await expect(waButton).toHaveAttribute("href", /https:\/\/wa\.me\//);
 
-    // Tombol aksi spesifik kurir ("Selesaikan Penjemputan" atau "Selesaikan Pengantaran")
-    const actionButton = firstCard.getByRole("button", {
-      name: /Selesaikan (Penjemputan|Pengantaran)/,
-    });
-    await expect(actionButton).toBeVisible();
+    // Tombol aksi awal kurir adalah "Ambil Tugas"; tombol selesai baru muncul
+    // setelah tugas diklaim (lihat TC.DRV.003).
+    const claimButton = firstCard.getByRole("button", { name: "Ambil Tugas" });
+    await expect(claimButton).toBeVisible();
   });
 });

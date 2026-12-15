@@ -26,18 +26,20 @@ test.describe("TC.DRV.006 - Sinkronisasi otomatis antrean data lokal saat kembal
     const toggleBtn = page.getByRole("button", { name: /Online|Offline/i }).first();
     await expect(toggleBtn).toBeVisible({ timeout: 10000 });
 
+    // Klaim tugas lebih dulu (saat online) supaya tombol selesai tersedia
+    const firstPickupCard = page
+      .locator("article")
+      .filter({ hasText: "Menunggu Penjemputan" })
+      .first();
+    await expect(firstPickupCard).toBeVisible({ timeout: 10000 });
+    await firstPickupCard.getByRole("button", { name: "Ambil Tugas" }).click();
+
     // === SETUP: Buat antrean offline ===
     // 1. Matikan koneksi (klik toggle ke Offline)
     await toggleBtn.click();
     await expect(page.getByText(/Mode offline aktif/i)).toBeVisible({ timeout: 5000 });
 
     // 2. Selesaikan satu tugas penjemputan saat offline
-    const firstPickupCard = page
-      .locator("article")
-      .filter({ hasText: "Menunggu Penjemputan" })
-      .first();
-    await expect(firstPickupCard).toBeVisible({ timeout: 10000 });
-
     await firstPickupCard.getByRole("button", { name: "Selesaikan Penjemputan" }).click();
     await expect(page.getByRole("dialog", { name: "Konfirmasi Penjemputan" })).toBeVisible({ timeout: 5000 });
     await page.getByRole("button", { name: "Ya, Selesaikan Penjemputan" }).click();
@@ -65,7 +67,7 @@ test.describe("TC.DRV.006 - Sinkronisasi otomatis antrean data lokal saat kembal
       page.getByText(/berhasil disinkronkan|Sinkronisasi aktif/i)
     ).toBeVisible({ timeout: 5000 });
 
-    // Toggle kembali ke Online dan kartu berpindah ke riwayat
+    // Kartu berpindah ke riwayat setelah tersinkronisasi
     const historyTab = page.getByRole("button", { name: /Riwayat Tugas Selesai/i });
     await historyTab.click();
 
