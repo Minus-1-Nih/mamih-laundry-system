@@ -44,10 +44,10 @@ test.describe("TC.ADM.004 - Manajemen sesi operasional", () => {
     // --- Step 3: Jam dan batas konfirmasi sesuai seed ---
     await expect(page.locator("#pickup-start")).toHaveValue("12:00");
     await expect(page.locator("#pickup-end")).toHaveValue("21:00");
-    await expect(page.locator("#pickup-cutoff")).toHaveValue("16:00");
+    await expect(page.locator("#pickup-cutoff")).toHaveValue("20:00");
     await expect(page.locator("#delivery-start")).toHaveValue("18:00");
     await expect(page.locator("#delivery-end")).toHaveValue("22:00");
-    await expect(page.locator("#delivery-cutoff")).toHaveValue("16:00");
+    await expect(page.locator("#delivery-cutoff")).toHaveValue("21:00");
 
     // --- Step 4: Aksi simpan tersedia ---
     await expect(

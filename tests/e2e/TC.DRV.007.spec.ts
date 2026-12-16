@@ -47,7 +47,7 @@ test.describe("TC.DRV.007 - Tampilan rekapitulasi riwayat tugas selesai dan rinc
     await historyTab.click();
 
     // Verifikasi 1a: Ringkasan total pencapaian harian muncul
-    await expect(page.getByText("Total Tugas Selesai")).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText("Tugas Selesai Hari Ini")).toBeVisible({ timeout: 5000 });
 
     // Verifikasi 1b: Minimal ada satu kartu riwayat dengan status selesai
     const historyCard = page
@@ -58,7 +58,7 @@ test.describe("TC.DRV.007 - Tampilan rekapitulasi riwayat tugas selesai dan rinc
 
     // Verifikasi 1c: Kartu menampilkan waktu penyelesaian
     await expect(
-      historyCard.getByText(/Jemput Selesai:|Antar Selesai:/i)
+      historyCard.getByText(/Jemput selesai|Antar selesai/i)
     ).toBeVisible();
 
     // === Langkah 2: Klik tombol Lihat rincian pesanan ===

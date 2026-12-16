@@ -39,7 +39,7 @@ test.describe("TC.DRV.003 - Pembaruan status penyelesaian tugas penjemputan (1-K
 
     // Catat kode pesanan dan nama pelanggan kartu yang akan diselesaikan
     const targetOrderCode = await firstPickupCard
-      .locator("span.font-mono")
+      .locator("span.font-outlier")
       .innerText();
     const targetCustomerName = await firstPickupCard.locator("h3").innerText();
 

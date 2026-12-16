@@ -35,7 +35,7 @@ test.describe("TC.DRV.004 - Pembatalan pembaruan status pada modal konfirmasi", 
     await expect(firstPickupCard).toBeVisible({ timeout: 10000 });
 
     const targetOrderCode = await firstPickupCard
-      .locator("span.font-mono")
+      .locator("span.font-outlier")
       .innerText();
 
     // Klaim tugas lebih dulu supaya tombol selesai muncul

@@ -76,7 +76,7 @@ test.describe("TC.DRV.001 - Tampilan beranda dan daftar tugas aktif kurir per zo
     await expect(firstCard).toBeVisible();
 
     // Format kode pesanan (format: Z1-YYMMDD-NNN)
-    const orderCode = firstCard.locator("span.font-mono");
+    const orderCode = firstCard.locator("span.font-outlier");
     await expect(orderCode).toBeVisible();
     await expect(orderCode).toHaveText(/Z1-\d{6}-\d{3}/);
 

@@ -33,9 +33,9 @@ import {
 } from "@/lib/tasks";
 import type {
   AdminLevel,
+  OfflineSyncItem,
   AssignmentEvent,
   CustomerAddress,
-  OfflineSyncItem,
   Order,
   OrderStatus,
   OperationalSession,
@@ -130,11 +130,12 @@ interface AppState {
   currentUserId: string | null;
   hydrated: boolean;
   driverOnline: boolean;
+  offlineSyncQueue: OfflineSyncItem[];
+
   /** WIB minutes used by the driver task pool; 14.00 by default, 18.00 for delivery. */
   demoMinutes: number;
   /** Task codes each driver has already seen, for the "new task" badge. */
   seenTaskCodes: Record<string, string[]>;
-  offlineSyncQueue: OfflineSyncItem[];
 
   setHydrated: (value: boolean) => void;
   setDriverOnline: (value: boolean) => void;
@@ -245,12 +246,29 @@ export const useAppStore = create<AppState>()(
       currentUserId: null,
       hydrated: false,
       driverOnline: true,
+      offlineSyncQueue: [],
       demoMinutes: DEMO_MINUTES,
       seenTaskCodes: {},
-      offlineSyncQueue: [],
 
       setHydrated: (value) => set({ hydrated: value }),
       setDriverOnline: (value) => set({ driverOnline: value }),
+      queueOfflineAction: (item) => {
+        const queueItem: OfflineSyncItem = {
+          ...item,
+          id: `sync-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          timestamp: new Date(Date.now()).toISOString(),
+        };
+        set((state) => ({
+          offlineSyncQueue: [...(state.offlineSyncQueue ?? []), queueItem],
+        }));
+      },
+      syncOfflineQueue: () => {
+        const queue = get().offlineSyncQueue ?? [];
+        const count = queue.length;
+        set({ offlineSyncQueue: [] });
+        return { syncedCount: count };
+      },
+      clearOfflineQueue: () => set({ offlineSyncQueue: [] }),
       setDemoMinutes: (minutes) =>
         set({
           demoMinutes: Math.max(0, Math.min(1439, Math.round(minutes))),
@@ -432,23 +450,6 @@ export const useAppStore = create<AppState>()(
         return { ok: true };
       },
 
-      queueOfflineAction: (item) => {
-        const queueItem: OfflineSyncItem = {
-          ...item,
-          id: `sync-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          timestamp: new Date(Date.now()).toISOString(),
-        };
-        set((state) => ({
-          offlineSyncQueue: [...(state.offlineSyncQueue ?? []), queueItem],
-        }));
-      },
-      syncOfflineQueue: () => {
-        const queue = get().offlineSyncQueue ?? [];
-        const count = queue.length;
-        set({ offlineSyncQueue: [] });
-        return { syncedCount: count };
-      },
-      clearOfflineQueue: () => set({ offlineSyncQueue: [] }),
 
       login: ({ identifier, password, expectedRole, expectedLevel }) => {
         const needle = identifier.trim().toLowerCase();
@@ -470,7 +471,12 @@ export const useAppStore = create<AppState>()(
               : expectedRole === "driver"
                 ? "Driver"
                 : "Pelanggan";
-          return { ok: false, error: `Akun ini bukan akun ${label}.`, role: user.role, adminLevel: user.adminLevel };
+          return {
+            ok: false,
+            error: `Akun ini bukan akun ${label}.`,
+            role: user.role,
+            adminLevel: user.adminLevel,
+          };
         }
         if (
           expectedRole === "admin" &&
@@ -734,10 +740,10 @@ export const useAppStore = create<AppState>()(
         }
 
         const by = actor.name;
+        const nowIso = timestamp || DEMO_NOW_ISO;
         const completedPickup = status === "dicuci";
         const completedDelivery = status === "selesai";
         const released = completedPickup || completedDelivery;
-        const nowIso = timestamp || DEMO_NOW_ISO;
 
         set((current) => ({
           orders: current.orders.map((item) =>
@@ -871,9 +877,9 @@ export const useAppStore = create<AppState>()(
           sessions: seedSessions,
           currentUserId: null,
           driverOnline: true,
+          offlineSyncQueue: [],
           demoMinutes: DEMO_MINUTES,
           seenTaskCodes: {},
-          offlineSyncQueue: [],
           hydrated: true,
         }),
     }),
@@ -883,6 +889,14 @@ export const useAppStore = create<AppState>()(
       name: PERSIST_KEY,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      // v1: MNI-21 set the session hours (cutoffs 20.00 / 21.00), so older
+      // blobs take the seeded sessions instead of their stale ones.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        if (version < 1) return { ...state, sessions: seedSessions };
+        return state;
+      },
       partialize: (state) => ({
         users: state.users,
         zones: state.zones,
@@ -891,9 +905,9 @@ export const useAppStore = create<AppState>()(
         sessions: state.sessions,
         currentUserId: state.currentUserId,
         driverOnline: state.driverOnline,
+        offlineSyncQueue: state.offlineSyncQueue ?? [],
         demoMinutes: state.demoMinutes,
         seenTaskCodes: state.seenTaskCodes,
-        offlineSyncQueue: state.offlineSyncQueue ?? [],
       }),
     },
   ),

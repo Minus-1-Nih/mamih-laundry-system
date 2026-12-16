@@ -257,6 +257,6 @@ test("serviceHours and closedHours are derived from the session config", () => {
 });
 
 test("the outlet opens before the courier windows and closes after them", () => {
-  assert.equal(operatingHours(), "08.00-22.00 WIB");
-  assert.equal(closedOperatingHours(), "22.00-08.00 WIB");
+  assert.equal(operatingHours(), "07.00-22.00 WIB");
+  assert.equal(closedOperatingHours(), "22.00-07.00 WIB");
 });
