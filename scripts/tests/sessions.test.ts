@@ -19,6 +19,7 @@ import {
   serviceHours,
   sessionUsed,
 } from "@/lib/sessions";
+import { seedSessions } from "@/lib/seed";
 import type {
   OperationalSession,
   Order,
@@ -257,6 +258,16 @@ test("serviceHours and closedHours are derived from the session config", () => {
 });
 
 test("the outlet opens before the courier windows and closes after them", () => {
-  assert.equal(operatingHours(), "07.00-22.00 WIB");
-  assert.equal(closedOperatingHours(), "22.00-07.00 WIB");
+  assert.equal(operatingHours(), "08.00-22.00 WIB");
+  assert.equal(closedOperatingHours(), "22.00-08.00 WIB");
+});
+
+test("the seeded sessions match the published pickup and delivery hours", () => {
+  assert.deepEqual(
+    seedSessions.map(({ type, start, end }) => ({ type, start, end })),
+    [
+      { type: "pickup", start: "12.00", end: "21.00" },
+      { type: "delivery", start: "18.00", end: "22.00" },
+    ],
+  );
 });
