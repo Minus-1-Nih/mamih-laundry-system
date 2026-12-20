@@ -1,26 +1,93 @@
-# Laundria — Mamih Laundry System
+<div align="center">
+  <img src="public/brand/laundriamascot.png" width="96" alt="Maskot Laundria" />
+  <h1>Laundria</h1>
+  <p><strong>Mamih Laundry System</strong><br />
+  Sistem operasional jemput-antar laundry untuk pelanggan, driver, dan tim outlet.</p>
 
-Prototipe capstone sistem informasi jemput-antar **Mamih Laundry** dengan tiga peran: **Admin**, **Driver**, dan **Pelanggan**. Dibangun dengan Next.js App Router, TypeScript, Tailwind CSS, Zustand, dan Lucide.
+  <p>
+    <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" /></a>
+    <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white" alt="React 19" /></a>
+    <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5" /></a>
+    <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" /></a>
+    <a href="https://zustand.docs.pmnd.rs"><img src="https://img.shields.io/badge/Zustand-5-5b4636?style=flat-square" alt="Zustand 5" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi-MIT-4f46e5?style=flat-square" alt="Lisensi MIT" /></a>
+  </p>
 
-> Prototipe ini memakai data mock dan `localStorage`. Tidak ada backend, autentikasi produksi, atau pengiriman WhatsApp otomatis.
+  <p><em>Cucian bersih, kembali tanpa repot.</em></p>
+</div>
 
-## Peran dan rute
+> **Prototipe capstone.** Laundria berjalan sepenuhnya di browser dengan data demo dan `localStorage` — tanpa backend, database, atau pengiriman WhatsApp otomatis.
 
-| Peran | Halaman masuk | Halaman utama |
-| :--- | :--- | :--- |
-| Pelanggan | `/masuk` | `/tracking`, `/akun/riwayat`, `/lokasi`, `/sesi` |
-| Admin | `/masuk/admin` | `/admin`, `/admin/pesanan`, `/admin/pesanan/baru` |
-| Owner | `/masuk/owner` | `/admin` + `/admin/akun` |
-| Driver | `/masuk/driver` | `/driver` |
-| Publik | — | `/public`, `/daftar` |
+![Dashboard operasional Laundria](docs/screenshots/readme/admin-1440.png)
 
-**Owner bukan aktor keempat.** Sistem tetap memiliki tiga peran. Owner adalah tingkat akses tertinggi dari peran Admin (`adminLevel: "owner"`), sehingga memakai aplikasi `/admin` yang sama dengan tambahan menu **Manajemen akun**.
+*Dashboard operasional Admin/Owner: ringkasan pesanan hari ini, komposisi status, sebaran zona, sesi aktif, dan antrean yang perlu ditangani.*
 
-Halaman admin yang belum termasuk cakupan prototipe — Zona & Driver, Pelanggan, Laporan, dan Pengaturan — memakai placeholder **Segera datang** yang sama.
+## Tampilan
+
+| Landing publik `/public` | Sesi operasional `/sesi` |
+| :---: | :---: |
+| <img src="docs/screenshots/readme/public-1440.png" alt="Landing publik Laundria" /> | <img src="docs/screenshots/readme/sesi-1440.png" alt="Informasi sesi operasional Laundria" /> |
+| Layanan, cara kerja, jam operasional, dan pintu masuk pelacakan. | Jadwal penjemputan, pengantaran, dan status buka dalam WIB. |
+
+<div align="center">
+  <img src="docs/screenshots/readme/driver-412.png" width="320" alt="Tampilan tugas driver di ponsel" />
+  <p><em>Tampilan driver (412 px): tugas aktif, sesi berjalan, dan aksi lapangan.</em></p>
+</div>
+
+## Fitur utama
+
+### Admin & Owner
+
+- **Dashboard operasional** — total pesanan yang dibuat hari ini, komposisi status, sebaran zona, sesi operasional, antrean yang perlu ditangani, dan pesanan terbaru. Backlog dari hari sebelumnya ditampilkan terpisah dan tidak dicampur ke angka hari ini.
+- **Input pesanan** — isi formulir manual atau tempel pesan WhatsApp; pesan diurai untuk mengisi otomatis, lalu divalidasi sebelum disimpan. Setelah tersimpan, tersedia pesan konfirmasi berisi kode dan tautan pelacakan.
+- **Kelola pesanan** — filter zona, status, dan sesi; cari dan urutkan; buka detail beserta riwayat status; ubah status; tugaskan atau lepas kurir; ekspor CSV; dan hapus pesanan.
+- **Pengaturan sesi operasional** — atur jam mulai, batas konfirmasi, jam selesai, kapasitas, dan status buka untuk sesi penjemputan dan pengantaran.
+- **Manajemen akun (khusus Owner)** — tambah Admin atau Driver, ubah data, reset kata sandi, dan nonaktifkan akun. Owner tidak dapat menonaktifkan dirinya sendiri dan akun Owner tidak dapat ditambah atau dihapus.
+
+### Driver
+
+- **Tugas per zona** — daftar tugas aktif dengan klaim tugas sebelum dikerjakan.
+- **Aksi lapangan** — penjemputan mengubah status `menunggu → dicuci`; pengantaran mengubah `siap → selesai`.
+- **Sesi berjalan** — jendela sesi aktif dan batas konfirmasi tampil di layar tugas.
+- **Mode offline** — perubahan saat offline masuk antrean lokal dan disinkronkan ketika koneksi atau status online kembali.
+- **Riwayat tugas** — tugas yang selesai dikelompokkan per hari, lengkap dengan ringkasan performa.
+
+### Pelanggan & publik
+
+- **Landing `/public`** — layanan, cara kerja, jangkauan zona, jam operasional, dan formulir lacak.
+- **Pelacakan `/tracking`** — lacak pesanan dengan kode tanpa perlu masuk akun, termasuk keadaan kode tidak ditemukan.
+- **Sesi operasional `/sesi`** — status layanan, sesi penjemputan dan pengantaran, serta status tutup berdasarkan jam WIB berjalan.
+- **Lokasi `/lokasi`** — peta bergaya, informasi layanan per zona, daftar alamat, serta tambah dan ubah alamat pelanggan.
+- **Akun pelanggan `/akun/riwayat`** — ringkasan dan riwayat pesanan; detail perjalanan pesanan memakai `?kode=`.
+- **Pendaftaran `/daftar`** — pelanggan membuat akun sendiri; tersedia juga halaman lupa kata sandi.
+
+## Jam operasional
+
+| Area | Jam |
+| :--- | :--- |
+| Gerai dan drop-off langsung | **08.00–22.00 WIB** |
+| Penjemputan (pickup) | **12.00–21.00 WIB** |
+| Pengantaran (delivery) | **18.00–22.00 WIB** |
+
+- Pagi hingga siang, pelanggan tetap dapat datang langsung ke gerai meskipun penjemputan baru dimulai pukul 12.00.
+- Jendela penjemputan dan pengantaran beririsan pada **18.00–21.00 WIB**, sehingga kedua jenis tugas dapat aktif bersamaan.
+- Batas konfirmasi tiap sesi dapat disesuaikan di `/admin/pengaturan` (data awal: penjemputan 20.00 WIB, pengantaran 21.00 WIB).
+
+## Peran dan akses
+
+| Peran | Halaman masuk | Halaman utama | Cakupan |
+| :--- | :--- | :--- | :--- |
+| Pelanggan | `/masuk` | `/akun/riwayat` | Pelacakan, riwayat, lokasi & alamat, sesi operasional |
+| Admin | `/masuk/admin` | `/admin` | Dashboard, pesanan, input pesanan, pengaturan sesi |
+| Owner | `/masuk/owner` | `/admin` | Semua akses Admin + Manajemen akun |
+| Driver | `/masuk/driver` | `/driver` | Tugas aktif, riwayat tugas, profil |
+| Publik | — | `/public` | Landing, lacak, lokasi, sesi, daftar, masuk |
+
+Owner bukan aktor keempat. Sistem tetap memiliki tiga peran; Owner adalah tingkat akses tertinggi dari peran Admin (`adminLevel: "owner"`) dan memakai area `/admin` yang sama dengan tambahan menu **Manajemen akun**.
 
 ## Akun demo
 
-| Peran | Nama | Masuk | Kata sandi | Zona |
+| Peran | Nama | Nama pengguna | Kata sandi | Zona |
 | :--- | :--- | :--- | :--- | :--- |
 | Owner | Sari | `owner` | `owner123` | Semua |
 | Admin | Nadia | `admin` | `admin123` | Semua |
@@ -28,91 +95,96 @@ Halaman admin yang belum termasuk cakupan prototipe — Zona & Driver, Pelanggan
 | Driver | Fajar | `fajar` | `driver123` | Z1, Z2 |
 | Driver | Dimas | `dimas` | `driver123` | Z2 |
 | Driver | Bayu | `bayu` | `driver123` | Z3 |
-| Pelanggan | Adinda Putri | `adinda.putri@gmail.com` | `customer123` | Z1 |
+| Pelanggan | Adinda Putri | `adinda` atau `adinda.putri@gmail.com` | `customer123` | Z1 |
 
 Kredensial sengaja tidak ditampilkan di layar masuk. Gunakan tabel ini untuk demo.
 
 ## Menjalankan proyek
 
+**Prasyarat:** Node.js 20.9+ dan npm.
+
 ```bash
+git clone https://github.com/Minus-1-Nih/mamih-laundry-system.git
+cd mamih-laundry-system
 npm install
 npm run dev
 ```
 
 Buka [http://localhost:3000](http://localhost:3000). Halaman akar diarahkan ke `/public`.
 
-Pemeriksaan produksi:
+Untuk menjalankan hasil build produksi:
 
 ```bash
-npx tsc --noEmit
-npm run lint
 npm run build
 npm run start
 ```
 
+### Skrip
+
+| Perintah | Fungsi |
+| :--- | :--- |
+| `npm run dev` | Menjalankan server pengembangan |
+| `npm run build` | Membuat build produksi |
+| `npm run start` | Menjalankan build produksi |
+| `npm run lint` | Menjalankan ESLint |
+| `npm run check` | Gate lengkap: typecheck, lint, unit test, invarian arsitektur, dan build |
+| `npm run check:fast` | Gate cepat tanpa build untuk iterasi |
+| `npm run surfaces` | Verifikasi render seluruh halaman di browser (jalankan `npm run dev` lebih dulu) |
+
+## Alur demo singkat
+
+1. Buka `/public` lalu `/sesi` untuk melihat landing dan jam operasional.
+2. Masuk sebagai Admin (`/masuk/admin`) → buka `/admin` → coba input pesanan di `/admin/pesanan/baru`.
+3. Masuk sebagai Owner (`/masuk/owner`) → kelola akun di `/admin/akun`.
+4. Masuk sebagai Driver (`/masuk/driver`) → klaim tugas, selesaikan penjemputan, lalu cek riwayat.
+5. Lacak pesanan di `/tracking?kode=Z1-261104-012` atau lihat detailnya di riwayat pelanggan.
+
+## Arsitektur dan teknologi
+
+- **Framework:** Next.js 16 (App Router) dan React 19.
+- **Bahasa & UI:** TypeScript 5, Tailwind CSS 4, komponen styled dengan token desain di `src/app/globals.css`, ikon Lucide.
+- **State:** Zustand 5 dengan `persist` ke `localStorage`.
+- **Data:** data mock di `src/lib/seed.ts`; tidak ada API route maupun backend. Perubahan dari tab lain di browser yang sama disinkronkan melalui `storage` event.
+
+```text
+src/app/            Rute App Router (admin, driver, akun, publik)
+src/components/     Shell, primitif UI, dan komponen per peran
+src/lib/            Store, seed, selector, format, tipe, konstanta
+src/app/globals.css Token desain dan aturan dasar
+docs/               Peta fitur, catatan laporan, screenshot
+```
+
 ## Data demo
 
-- Data awal: `src/lib/seed.ts` — 6 akun internal, 1 pelanggan, 3 zona, 18 pesanan pada 4 November 2026, dan riwayat pesanan Adinda.
-- Jam demo dipatok pada **Rabu, 4 November 2026, 14.00 WIB** (`src/lib/demo-date.ts`).
-- Perubahan disimpan di `localStorage` dengan kunci `laundria-demo-v2`.
-- Untuk mengembalikan data awal, jalankan di konsol peramban:
+- `src/lib/seed.ts` berisi 3 zona (Sukabirus, Sukapura, Ciganitri), 7 akun (Owner, Admin, 4 Driver, 1 pelanggan), 18 pesanan untuk hari demo, dan 5 pesanan riwayat Adinda.
+- Jam demo dipatok pada **Rabu, 4 November 2026, 14.00 WIB** (`DEMO_NOW` di `src/lib/demo-date.ts`). Label "hari ini", umur pesanan, dan data seed mengikuti jam ini.
+- Halaman `/sesi` memakai jam WIB berjalan untuk menentukan status layanan.
+- Data tersimpan di `localStorage` dengan kunci `laundria-demo-v2`.
+- Lembar profil driver menyediakan simulasi jam **Penjemputan 14.00** dan **Pengantaran 18.00** untuk mencoba kedua sesi.
+- Kode pesanan memakai format `Z1-YYMMDD-NNN` dengan urutan harian global, misalnya `Z1-261104-012`.
+
+Untuk mengembalikan data awal, jalankan di konsol browser:
 
 ```js
 localStorage.removeItem("laundria-demo-v2");
 location.reload();
 ```
 
-- Kode pesanan memakai format `Z1-YYMMDD-NNN` dengan urutan harian global. Contoh: `Z1-261104-012`.
+## Status dan batasan
 
-## Alur yang bisa dicoba
+- Ini adalah **prototipe capstone**, bukan aplikasi produksi.
+- Seluruh data dan autentikasi bersifat simulasi lokal di browser; perangkat atau browser berbeda tidak berbagi data.
+- Integrasi WhatsApp berupa tautan dan pesan siap salin — belum ada pengiriman otomatis.
+- Halaman **Zona & Driver** (`/admin/zona-driver`), **Pelanggan** (`/admin/pelanggan`), dan **Laporan** (`/admin/laporan`) masih berupa placeholder "Segera datang".
 
-**Admin / Owner**
+## Dokumentasi
 
-- Dashboard: ringkasan pesanan hari ini, pesanan yang perlu perhatian, dan antrean terbaru.
-- Input pesanan: tempel pesan WhatsApp, periksa hasil parsing, lalu simpan dan buat pesan balasan berisi kode serta tautan pelacakan.
-- Manajemen pesanan: filter zona/status/sesi, urutkan berdasarkan urutan harian, buka detail, ubah status, dan hapus pesanan.
-- Manajemen akun (khusus Owner): tambah Admin atau Driver, ubah data, reset kata sandi, dan nonaktifkan akun. Owner tidak dapat menonaktifkan dirinya sendiri atau membuat Owner kedua.
+- [Peta fitur dan gotcha implementasi](docs/features.md) — rincian surface, guard, dan perilaku yang sudah berjalan.
+- [Catatan untuk pembaruan laporan capstone](docs/laporan-notes.md) — daftar penyesuaian yang perlu diselaraskan dengan dokumen laporan.
+- [Sistem desain](design.md) — arah visual, token, tipografi, dan aturan komponen.
 
-**Driver**
+## Kredit dan lisensi
 
-- Tugas aktif dan riwayat sesuai zona driver.
-- Aksi penyelesaian: penjemputan mengubah status `menunggu → dicuci`; pengantaran mengubah `siap → selesai`.
-- Mode offline manual pada pil status: perubahan tetap tersimpan lokal dengan notifikasi berbeda.
+Dibangun oleh **Tim Minus 1 Nih** sebagai proyek capstone **Mamih Laundry**.
 
-**Pelanggan dan publik**
-
-- `/public`: layanan, cara kerja, jangkauan, jadwal, dan formulir lacak pesanan.
-- `/tracking`: pelacakan tanpa masuk akun, lengkap dengan hasil dan keadaan kode tidak ditemukan.
-- `/akun/riwayat`: ringkasan dan riwayat pesanan; detail pesanan memakai `?kode=`.
-- `/lokasi`: peta bergaya, daftar alamat, serta tambah/ubah alamat.
-- `/sesi`: jadwal penjemputan dan pengantaran hari ini.
-- `/daftar`: pendaftaran pelanggan baru.
-
-## Catatan implementasi
-
-- Desain mengikuti 24 frame Figma yang diekspor ke `design/reference/` (folder ini diabaikan Git). Driver memakai tab di dalam konten, bukan bottom navigation seperti scaffold awal.
-- Halaman yang tidak memiliki frame — `/public` dan placeholder admin — disusun dengan design system yang sama; halaman hasil port tidak diubah temanya.
-- Token warna, radius, dan tipografi berada di `src/app/globals.css`. Font dimuat melalui `next/font/google`: Inter, Plus Jakarta Sans (driver), dan JetBrains Mono (kode pesanan).
-- Data disimpan melalui Zustand `persist`; tidak ada API route.
-
-## Catatan untuk pembaruan laporan
-
-Perbedaan berikut perlu diselaraskan saat laporan capstone direvisi:
-
-1. Tambahkan catatan bahwa **Owner adalah tingkat akses tertinggi Admin**, bukan aktor keempat.
-2. Tambahkan use case **“Mengelola Akun”** untuk Owner.
-3. Tambahkan satu baris *functional requirement* untuk manajemen akun internal.
-4. Tambahkan atribut `is_owner` (boolean) pada entitas `users` di ERD.
-5. Tambahkan bullet UI **“Manajemen Akun (Owner)”** pada daftar halaman admin.
-6. Tegaskan bahwa pelanggan **mendaftar sendiri** melalui `/daftar`.
-7. Implementasi memakai kode `Z1-YYMMDD-NNN`; istilah `#ML-YYYYMMDD-XXX` tetap dipertahankan di laporan, tetapi tidak dipakai di aplikasi.
-
-## Struktur singkat
-
-```text
-src/app/            route App Router (admin, driver, akun, tracking, publik)
-src/components/     shell, primitives, dan komponen per peran
-src/lib/            store, seed, selector, format, tipe, konstanta
-src/app/globals.css token desain dan aturan dasar
-design/reference/   24 frame Figma (lokal, tidak di-commit)
-```
+Dirilis di bawah [Lisensi MIT](LICENSE) © 2026 Tim Minus 1 Nih.
