@@ -8,17 +8,17 @@ import type { OperationalSession, Order } from "@/lib/types";
 const sessions: OperationalSession[] = [
   {
     type: "pickup",
-    start: "08.00",
-    cutoff: "16.00",
-    end: "17.00",
+    start: "12.00",
+    cutoff: "20.00",
+    end: "21.00",
     capacity: 20,
     open: true,
   },
   {
     type: "delivery",
-    start: "17.00",
-    cutoff: "16.00",
-    end: "21.00",
+    start: "18.00",
+    cutoff: "21.00",
+    end: "22.00",
     capacity: 12,
     open: true,
   },
@@ -77,20 +77,20 @@ test("the confirmation greets the customer and carries the code", () => {
 test("the confirmation prints both legs of the cycle", () => {
   const text = message();
   assert.match(text, /^Penjemputan: Besok, 14\.00 WIB$/m);
-  assert.match(text, /^Pengantaran: 6 Nov, 17\.00-21\.00 WIB$/m);
+  assert.match(text, /^Pengantaran: 6 Nov, 18\.00-22\.00 WIB$/m);
 });
 
 test("the delivery leg follows the package turnaround", () => {
   assert.match(
     message({ tier: "reguler" }),
-    /^Pengantaran: 7 Nov, 17\.00-21\.00 WIB$/m,
+    /^Pengantaran: 7 Nov, 18\.00-22\.00 WIB$/m,
   );
 });
 
 test("an explicit delivery date wins over the turnaround", () => {
   assert.match(
     message({ deliveryDate: "2026-11-04" }),
-    /^Pengantaran: Hari ini, 17\.00-21\.00 WIB$/m,
+    /^Pengantaran: Hari ini, 18\.00-22\.00 WIB$/m,
   );
 });
 

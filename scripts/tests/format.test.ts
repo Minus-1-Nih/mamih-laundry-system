@@ -60,9 +60,9 @@ test("timeToMinutes converts a session time", () => {
 });
 
 test("the demo clock sits inside the pickup window only", () => {
-  // DEMO_NOW is 14.00 WIB. Pickup 12.00-17.00, delivery 17.00-22.00.
-  assert.equal(isSessionActive("12.00", "17.00"), true);
-  assert.equal(isSessionActive("17.00", "22.00"), false);
+  // DEMO_NOW is 14.00 WIB. Pickup 12.00-21.00, delivery 18.00-22.00.
+  assert.equal(isSessionActive("12.00", "21.00"), true);
+  assert.equal(isSessionActive("18.00", "22.00"), false);
 });
 
 test("addDaysToKey crosses month boundaries without touching the clock", () => {
