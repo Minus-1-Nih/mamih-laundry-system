@@ -1,18 +1,18 @@
 "use client";
 
-import { serviceHours, sessionFor, sessionSpan } from "@/lib/sessions";
+import { operatingHours, sessionFor, sessionSpan } from "@/lib/sessions";
 import { useAppStore } from "@/lib/store";
 import type { SessionType } from "@/lib/types";
 
 /**
- * The public landing page is server-rendered, but the store lives in the
- * browser. These small client islands read the same session config the admin
- * edits in `/admin/pengaturan`, so the advertised hours cannot drift.
+ * The public landing page is server-rendered, but the session store lives in
+ * the browser. These small client islands keep the advertised courier windows
+ * tied to the same config the admin edits in `/admin/pengaturan`; the outlet's
+ * own opening hours are fixed in `sessions.ts`.
  */
 
-export function ServiceHoursText({ withWib = true }: { withWib?: boolean }) {
-  const sessions = useAppStore((state) => state.sessions);
-  const hours = serviceHours(sessions);
+export function OperatingHoursText({ withWib = true }: { withWib?: boolean }) {
+  const hours = operatingHours();
   return <>{withWib ? hours : hours.replace(" WIB", "")}</>;
 }
 

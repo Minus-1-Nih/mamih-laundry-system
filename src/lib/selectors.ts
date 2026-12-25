@@ -4,6 +4,7 @@ import {
   isToday,
   orderDate,
 } from "@/lib/format";
+import { ORDER_STATUSES } from "@/lib/status-flow";
 import type { Order, OrderStatus, ZoneId } from "@/lib/types";
 
 export function visibleOrders(orders: Order[]): Order[] {
@@ -113,4 +114,45 @@ export function readyWithoutDriver(orders: Order[]): Order[] {
   return orders.filter(
     (order) => order.status === "siap" && !order.assignedAt,
   );
+}
+
+/** Every order that still needs work, regardless of when it was created. */
+export function activeOrders(orders: Order[]): Order[] {
+  return visibleOrders(orders).filter((order) => order.status !== "selesai");
+}
+
+/** Unfinished orders from an earlier day, surfaced so they cannot be missed. */
+export function backlogOrders(orders: Order[]): Order[] {
+  return workingOrders(orders).filter((order) => !isToday(order.createdAt));
+}
+
+export interface StatusBreakdownRow {
+  status: OrderStatus;
+  count: number;
+}
+
+export function statusBreakdown(orders: Order[]): StatusBreakdownRow[] {
+  return ORDER_STATUSES.map((status) => ({
+    status,
+    count: countStatus(orders, status),
+  }));
+}
+
+export interface ZoneBreakdownRow {
+  zoneId: ZoneId;
+  total: number;
+  byStatus: Record<OrderStatus, number>;
+}
+
+export function zoneBreakdown(
+  orders: Order[],
+  zoneIds: ZoneId[],
+): ZoneBreakdownRow[] {
+  return zoneIds.map((zoneId) => {
+    const rows = orders.filter((order) => order.zoneId === zoneId);
+    const byStatus = Object.fromEntries(
+      ORDER_STATUSES.map((status) => [status, countStatus(rows, status)]),
+    ) as Record<OrderStatus, number>;
+    return { zoneId, total: rows.length, byStatus };
+  });
 }

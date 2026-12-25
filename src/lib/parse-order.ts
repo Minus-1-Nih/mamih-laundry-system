@@ -268,7 +268,14 @@ export function validateParsedOrder(
 
   for (const field of requiredFields) {
     if (!data[field]) {
-      errors[field] = "Tidak ditemukan di pesan, isi manual.";
+      errors[field] =
+        field === "zoneId"
+          ? "Pilih zona: Z1 Sukabirus, Z2 Sukapura, atau Z3 Ciganitri."
+          : field === "service"
+            ? "Pilih layanan dari daftar."
+            : field === "schedule"
+              ? "Jadwal penjemputan wajib diisi."
+              : `${parsedFieldLabels[field]} wajib diisi.`;
     }
   }
 
@@ -411,6 +418,23 @@ export function parseOrderMessage(
     today,
     sessions: options.sessions,
   });
+
+  // Echo the rejected text instead of a generic "not found": the admin can see
+  // whether the typo is in the zone or in the message template.
+  if (raw.zoneId && !data.zoneId) {
+    validation.errors.zoneId = `Zona "${clean(raw.zoneId)}" tidak dikenali. Pilih Z1 Sukabirus, Z2 Sukapura, atau Z3 Ciganitri.`;
+  }
+
+  // "Cuci Helm" resolves to Helm (satuan) through a partial alias. That is
+  // legal but easy to miss, so surface the reinterpretation as a warning.
+  // Exact aliases ("Cuci Kering Setrika" -> Cuci Setrika) stay silent.
+  if (raw.service && data.service) {
+    const match = matchService(raw.service);
+    if (match?.via === "partial") {
+      validation.warnings.service = `Layanan "${clean(raw.service)}" dibaca sebagai ${match.service.label}. Periksa kembali.`;
+    }
+  }
+
   const formError =
     labelCount < 2
       ? "Pesan tidak mengikuti template. Pastikan minimal Nama dan No HP ada."

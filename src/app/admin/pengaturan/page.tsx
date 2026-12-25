@@ -9,7 +9,8 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { sessionLabel } from "@/lib/format";
 import {
-  closedHours,
+  closedOperatingHours,
+  operatingHours,
   serviceHours,
   sessionWindowLabel,
 } from "@/lib/sessions";
@@ -278,10 +279,15 @@ export default function AdminSettingsPage() {
       <div className="mt-4 flex flex-wrap items-center gap-4 border border-rule bg-paper-2 px-4 py-3 text-13 text-muted">
         <span>
           Jam operasional:{" "}
+          <span className="text-ink">{operatingHours()}</span>
+        </span>
+        <span>
+          Antar jemput:{" "}
           <span className="text-ink">{serviceHours(sessions)}</span>
         </span>
         <span>
-          Di luar jam: <span className="text-ink">{closedHours(sessions)}</span>
+          Di luar jam:{" "}
+          <span className="text-ink">{closedOperatingHours()}</span>
         </span>
       </div>
 

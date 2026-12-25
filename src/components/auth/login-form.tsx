@@ -41,6 +41,15 @@ function destination(mode: AuthMode, next?: string): string {
   return "/admin";
 }
 
+/** Portal that matches the account, offered when the credentials are valid. */
+function portalFor(role: Role, adminLevel?: AdminLevel): { label: string; href: string } {
+  if (role === "driver") return { label: "Driver", href: "/masuk/driver" };
+  if (role === "customer") return { label: "Pelanggan", href: "/masuk" };
+  return adminLevel === "owner"
+    ? { label: "Owner", href: "/masuk/owner" }
+    : { label: "Admin", href: "/masuk/admin" };
+}
+
 export function LoginForm({ mode, next }: LoginFormProps) {
   const router = useRouter();
   const login = useAppStore((state) => state.login);
@@ -51,6 +60,10 @@ export function LoginForm({ mode, next }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [wrongPortal, setWrongPortal] = useState<{
+    label: string;
+    href: string;
+  } | null>(null);
   const [showForgot, setShowForgot] = useState(false);
   const forgotHelp = passwordResetHelp(mode);
 
@@ -62,6 +75,7 @@ export function LoginForm({ mode, next }: LoginFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setWrongPortal(null);
 
     const result = login({
       identifier,
@@ -72,6 +86,9 @@ export function LoginForm({ mode, next }: LoginFormProps) {
 
     if (!result.ok) {
       setError(result.error);
+      if (result.role) {
+        setWrongPortal(portalFor(result.role, result.adminLevel));
+      }
       return;
     }
 
@@ -97,6 +114,16 @@ export function LoginForm({ mode, next }: LoginFormProps) {
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
+      ) : null}
+
+      {wrongPortal ? (
+        <Link
+          href={wrongPortal.href}
+          className="flex min-h-11 items-center justify-between gap-3 border border-rule bg-paper-2 px-3.5 text-sm text-ink transition-colors duration-[var(--dur-micro)] hover:border-accent"
+        >
+          <span>Akun ini terdaftar sebagai {wrongPortal.label}.</span>
+          <span className="font-medium text-accent">Masuk &rarr;</span>
+        </Link>
       ) : null}
 
       <Field

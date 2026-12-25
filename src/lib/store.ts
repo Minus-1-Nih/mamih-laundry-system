@@ -48,7 +48,19 @@ import type {
 
 type Result<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : T))
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** Set when the credentials were valid but the portal was wrong. */
+      role?: Role;
+      adminLevel?: AdminLevel;
+    };
+
+/**
+ * localStorage key for the persisted demo. Shared with StoreProvider so the
+ * cross-tab listener knows which writes to react to.
+ */
+export const PERSIST_KEY = "laundria-demo-v2";
 
 export interface LoginInput {
   identifier: string;
@@ -459,7 +471,12 @@ export const useAppStore = create<AppState>()(
               : expectedRole === "driver"
                 ? "Driver"
                 : "Pelanggan";
-          return { ok: false, error: `Akun ini bukan akun ${label}.` };
+          return {
+            ok: false,
+            error: `Akun ini bukan akun ${label}.`,
+            role: user.role,
+            adminLevel: user.adminLevel,
+          };
         }
         if (
           expectedRole === "admin" &&
@@ -472,6 +489,8 @@ export const useAppStore = create<AppState>()(
               expectedLevel === "owner"
                 ? "Akun ini bukan akun Owner."
                 : "Akun Owner harus masuk melalui halaman Owner.",
+            role: user.role,
+            adminLevel: user.adminLevel,
           };
         }
 
@@ -721,7 +740,7 @@ export const useAppStore = create<AppState>()(
         }
 
         const by = actor.name;
-        const nowIso = timestamp || new Date(Date.now()).toISOString();
+        const nowIso = timestamp || DEMO_NOW_ISO;
         const completedPickup = status === "dicuci";
         const completedDelivery = status === "selesai";
         const released = completedPickup || completedDelivery;
@@ -867,9 +886,17 @@ export const useAppStore = create<AppState>()(
     {
       // MNI-7 changed the order shape (session -> deliveryDate). A v1 blob
       // cannot be read safely, so the key moves and the demo reseeds once.
-      name: "laundria-demo-v2",
+      name: PERSIST_KEY,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      // v1: MNI-21 set the session hours (cutoffs 20.00 / 21.00), so older
+      // blobs take the seeded sessions instead of their stale ones.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        if (version < 1) return { ...state, sessions: seedSessions };
+        return state;
+      },
       partialize: (state) => ({
         users: state.users,
         zones: state.zones,

@@ -94,9 +94,11 @@ export function driverTasks(
   const now = demoNowAt(nowMinutes);
   const today = todayKey(now);
   const zones: ZoneId[] = driver.zoneIds ?? [];
-  const activeSession = sessions.find(
-    (session) => sessionState(session, nowMinutes) === "active",
-  );
+  const activeSession = sessions
+    .filter((session) => sessionState(session, nowMinutes) === "active")
+    // Pickup and delivery overlap in the evening; the latest one to open is the
+    // phase the dashboard should name, while both legs keep pushing work.
+    .sort((a, b) => timeToMinutes(b.start) - timeToMinutes(a.start))[0];
 
   const pickup: Order[] = [];
   const delivery: Order[] = [];

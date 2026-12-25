@@ -16,17 +16,17 @@ import type { OperationalSession, Order, User } from "@/lib/types";
 const sessions: OperationalSession[] = [
   {
     type: "pickup",
-    start: "08.00",
+    start: "12.00",
     cutoff: "16.00",
-    end: "17.00",
+    end: "21.00",
     capacity: 20,
     open: true,
   },
   {
     type: "delivery",
-    start: "17.00",
+    start: "18.00",
     cutoff: "16.00",
-    end: "21.00",
+    end: "22.00",
     capacity: 12,
     open: true,
   },
@@ -100,22 +100,25 @@ test("only the running session pushes work, for the courier's zones", () => {
   assert.equal(atLunch.activeSession?.type, "pickup");
 
   const atDinner = driverTasks(orders, driver, sessions, 18 * 60);
-  assert.deepEqual(codes(atDinner.pickup), []);
+  assert.deepEqual(codes(atDinner.pickup), ["Z1-PICKUP"]);
   assert.deepEqual(codes(atDinner.delivery), ["Z1-DELIVERY"]);
   assert.equal(atDinner.activeSession?.type, "delivery");
 });
 
 test("a pickup scheduled after its session window waits instead of leaking", () => {
-  const orders = [order({ code: "Z1-LATE", schedule: "19.00" })];
-  const atDinner = driverTasks(orders, driver, sessions, 18 * 60);
-  assert.deepEqual(codes(atDinner.pickup), []);
+  const orders = [order({ code: "Z1-LATE", schedule: "22.00" })];
+  const atNight = driverTasks(orders, driver, sessions, 21 * 60 + 30);
+  assert.deepEqual(codes(atNight.pickup), []);
 });
 
 test("overdue tasks bypass the session window", () => {
   const orders = [order({ code: "Z1-OVERDUE", schedule: "14.00" })];
-  const atDinner = driverTasks(orders, driver, sessions, 18 * 60);
-  assert.deepEqual(codes(atDinner.pickup), ["Z1-OVERDUE"]);
-  assert.equal(canClaim(orders[0], driver, sessions, 18 * 60).ok, true);
+  const atNight = driverTasks(orders, driver, sessions, 21 * 60 + 30);
+  assert.deepEqual(codes(atNight.pickup), ["Z1-OVERDUE"]);
+  assert.equal(
+    canClaim(orders[0], driver, sessions, 21 * 60 + 30).ok,
+    true,
+  );
 });
 
 test("claimed tasks leave the pool but stay with the holder", () => {
@@ -154,10 +157,10 @@ test("claim gates re-check zone, session, and ownership", () => {
   assert.equal(upcoming.ok, true);
 
   const ended = canClaim(
-    order({ code: "Z1-ENDED", schedule: "19.00" }),
+    order({ code: "Z1-ENDED", schedule: "22.00" }),
     driver,
     sessions,
-    18 * 60,
+    21 * 60 + 30,
   );
   assert.equal(ended.ok, false);
 
@@ -226,7 +229,8 @@ test("session state and the demo clock follow the WIB day", () => {
   const [pickup, delivery] = sessions;
   assert.equal(sessionState(pickup, 7 * 60), "upcoming");
   assert.equal(sessionState(pickup, 14 * 60), "active");
-  assert.equal(sessionState(pickup, 18 * 60), "ended");
+  assert.equal(sessionState(pickup, 18 * 60), "active");
+  assert.equal(sessionState(pickup, 21 * 60 + 30), "ended");
   assert.equal(
     sessionState({ ...pickup, open: false }, 14 * 60),
     "closed",

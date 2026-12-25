@@ -14,7 +14,7 @@ import {
 import { PublicShell } from "@/components/shells/public-shell";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
-  ServiceHoursText,
+  OperatingHoursText,
   SessionWindowText,
 } from "@/components/public/session-hours";
 import { PublicTrackingForm } from "@/components/public/tracking-form";
@@ -203,7 +203,7 @@ export default function PublicPage() {
 
             <p className="mt-6 flex items-center gap-2 text-13 text-muted">
               <Clock3 className="h-4 w-4 text-accent" />
-              Buka setiap hari, <ServiceHoursText />.
+              Buka setiap hari, <OperatingHoursText />.
             </p>
           </div>
 
@@ -399,7 +399,7 @@ export default function PublicPage() {
               Jam operasional
             </p>
             <p className="mt-3 font-display text-4xl leading-none text-paper">
-              <ServiceHoursText withWib={false} />
+              <OperatingHoursText withWib={false} />
             </p>
             <p className="mt-2 text-13 text-paper/60">Setiap hari, WIB</p>
 
