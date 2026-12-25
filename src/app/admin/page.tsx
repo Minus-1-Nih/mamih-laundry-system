@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { ForecastSummaryCard } from "@/components/admin/forecast-panel";
 import {
   StatusBreakdownPanel,
   ZoneBreakdownPanel,
@@ -196,6 +197,8 @@ export default function AdminDashboardPage() {
           alert={late.length + withoutDriver.length > 0}
         />
       </div>
+
+      <ForecastSummaryCard />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <StatusBreakdownPanel rows={statusRows} total={today.length} />
