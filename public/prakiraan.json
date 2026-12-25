@@ -1,0 +1,204 @@
+{
+  "versi_model": "poisson-v1.0",
+  "dibuat_pada": "2026-10-31T21:00:00+07:00",
+  "data_hingga": "2026-10-31",
+  "kapasitas_jemput_harian": 20,
+  "prakiraan": [
+    {
+      "tanggal": "2026-11-01",
+      "total": 27.4,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 11.5,
+          "bawah": 5,
+          "atas": 18,
+          "saran_driver": 2
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 9.2,
+          "bawah": 4,
+          "atas": 15,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 6.7,
+          "bawah": 3,
+          "atas": 11,
+          "saran_driver": 1
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-11-02",
+      "total": 21.4,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 9.0,
+          "bawah": 4,
+          "atas": 15,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 7.3,
+          "bawah": 3,
+          "atas": 12,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 5.1,
+          "bawah": 2,
+          "atas": 9,
+          "saran_driver": 1
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-11-03",
+      "total": 20.8,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 8.7,
+          "bawah": 4,
+          "atas": 14,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 7.1,
+          "bawah": 3,
+          "atas": 12,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 5.0,
+          "bawah": 2,
+          "atas": 9,
+          "saran_driver": 1
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-11-04",
+      "total": 21.5,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 9.0,
+          "bawah": 4,
+          "atas": 15,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 7.4,
+          "bawah": 3,
+          "atas": 12,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 5.1,
+          "bawah": 2,
+          "atas": 9,
+          "saran_driver": 1
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-11-05",
+      "total": 23.1,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 9.5,
+          "bawah": 4,
+          "atas": 15,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 8.0,
+          "bawah": 3,
+          "atas": 13,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 5.5,
+          "bawah": 2,
+          "atas": 10,
+          "saran_driver": 1
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-11-06",
+      "total": 23.7,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 10.1,
+          "bawah": 5,
+          "atas": 16,
+          "saran_driver": 2
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 8.0,
+          "bawah": 3,
+          "atas": 13,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 5.6,
+          "bawah": 2,
+          "atas": 10,
+          "saran_driver": 1
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-11-07",
+      "total": 29.2,
+      "melebihi_kapasitas": true,
+      "zona": [
+        {
+          "id_zona": "Z1",
+          "prediksi": 12.2,
+          "bawah": 6,
+          "atas": 19,
+          "saran_driver": 2
+        },
+        {
+          "id_zona": "Z2",
+          "prediksi": 10.0,
+          "bawah": 5,
+          "atas": 16,
+          "saran_driver": 1
+        },
+        {
+          "id_zona": "Z3",
+          "prediksi": 7.0,
+          "bawah": 3,
+          "atas": 12,
+          "saran_driver": 1
+        }
+      ]
+    }
+  ]
+}

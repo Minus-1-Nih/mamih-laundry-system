@@ -1,10 +1,14 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { ForecastPanel } from "@/components/admin/forecast-panel";
 
 export default function AdminReportsPage() {
   return (
-    <ComingSoon
-      title="Laporan"
-      description="Rekap pesanan, pendapatan, dan performa driver akan tersedia di sini."
-    />
+    <>
+      <AdminPageHeader
+        title="Prakiraan kapasitas"
+        subtitle="Prakiraan jumlah penjemputan per zona untuk 7 hari ke depan, hasil lapisan EDM"
+      />
+      <ForecastPanel />
+    </>
   );
 }
