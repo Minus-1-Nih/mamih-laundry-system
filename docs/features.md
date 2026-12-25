@@ -31,7 +31,7 @@ What the app does today, verified 2026-11-16 by running the app and logging in a
 | Input pesanan | `/admin/pesanan/baru` | `/admin` layout | — | "Detail pesanan"; "Pesan WhatsApp (opsional)" |
 | Zona & Driver | `/admin/zona-driver` | `/admin` layout | — | "Belum termasuk cakupan prototipe" |
 | Pelanggan | `/admin/pelanggan` | `/admin` layout | — | "Belum termasuk cakupan prototipe" |
-| Laporan | `/admin/laporan` | `/admin` layout | — | "Belum termasuk cakupan prototipe" |
+| Laporan (prakiraan kapasitas) | `/admin/laporan` | `/admin` layout | - | "Prakiraan penjemputan 7 hari"; "Cara membaca" |
 | Pengaturan | `/admin/pengaturan` | `/admin` layout | — | "Pengaturan sesi operasional"; "Simpan" |
 | Manajemen akun | `/admin/akun` | `/admin` layout + owner | — | "Manajemen akun"; "Tambah akun" |
 | Riwayat pesanan | `/akun/riwayat` | `/akun` layout | — | "Riwayat Pesanan"; "Halo, Adinda." |
@@ -47,7 +47,7 @@ What the app does today, verified 2026-11-16 by running the app and logging in a
 - `/admin/pesanan/baru` renders the order form immediately for manual entry; pasting a WhatsApp message and parsing only pre-fills it. A rejected zone echoes the typed value and the valid options, and a partial service match (e.g. "Cuci Helm" -> Helm) shows a warning.
 - The demo clock is frozen at 4 November 2026, 14.00 WIB (`src/lib/demo-date.ts`); seed dates and every "today" label derive from it.
 - Operating hours are 08.00-22.00 WIB. Walk-in drop-off is open from 08.00, pickup runs 12.00-21.00, and delivery runs 18.00-22.00, so the two courier windows overlap in the evening. `operatingHours()` owns the outlet window; `serviceHours()` is the earliest pickup start to the latest delivery end.
-- Dashboard counts only orders created today (`todayOrders`). Older unfinished orders appear as a separate backlog warning and are never folded into today's total, status breakdown, or zone breakdown. Revenue stays on `/admin/laporan`.
+- Dashboard counts only orders created today (`todayOrders`). Older unfinished orders appear as a separate backlog warning and are never folded into today's total, status breakdown, or zone breakdown. The dashboard also shows a 7-day forecast summary from `public/prakiraan.json`; the full forecast is on `/admin/laporan`.
 - `?next=` is honoured only when it starts with `/` and not `//`; `//evil.example` falls back to the role's landing page.
 - `/` redirects to `/public` (307), so the landing page is not at the root.
 - Drawers are URL state on `/admin/pesanan` (`?detail=`, `?status=`, `?hapus=`) and `/akun/riwayat/detail` / `/tracking` (`?kode=`). Verification opened them by URL; destructive confirm buttons were not executed.
